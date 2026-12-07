@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import ProgressBar from "@/components/layout/ProgressBar";
 import { siteUrl } from "@/lib/seo";
+import Cursor from "@/motion/Cursor";
+import PageTransition from "@/motion/PageTransition";
+import SmoothScroll from "@/motion/SmoothScroll";
 import "./globals.css";
 
 const display = Space_Grotesk({
@@ -29,7 +35,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        <ProgressBar />
+        <Header />
+        {children}
+        <Footer />
+        <PageTransition />
+        <div aria-hidden="true" className="grain" />
+        <Cursor />
+      </body>
     </html>
   );
 }
