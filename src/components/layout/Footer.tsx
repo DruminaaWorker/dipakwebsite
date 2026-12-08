@@ -100,13 +100,12 @@ export default function Footer() {
           </button>
         </div>
       </div>
+      {/* Sized to fit the 92vw content width: the name renders ~6.4em wide, so 14vw. */}
       <div
         aria-hidden="true"
-        data-hmove="-.6"
-        className="font-display mt-[10vh] text-[min(19vw,330px)] leading-[.8] font-semibold tracking-[-.045em] whitespace-nowrap uppercase will-change-transform"
+        className="headline mt-[10vh] px-[4vw] text-[14vw] leading-[.8] whitespace-nowrap uppercase"
       >
-        Dipak Lonkar<span className="text-accent">.</span> Dipak Lonkar
-        <span className="text-accent">.</span>
+        Dipak Lonkar<span className="text-accent">.</span>
       </div>
       <div className="mono-label text-muted flex flex-wrap justify-between gap-4 px-[4vw] pt-[5vh]">
         <span>© 2026 Dipak Lonkar</span>
