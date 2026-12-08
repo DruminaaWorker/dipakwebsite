@@ -1,7 +1,54 @@
 import type { Metadata } from "next";
+import Frag from "@/components/ui/Frag";
+import HoverRows from "@/components/ui/HoverRows";
+import SectionHeader from "@/components/ui/SectionHeader";
+import ToolkitList from "@/components/ui/ToolkitList";
+import { education, toolkit } from "@/content/experience";
+import Chapters from "@/features/experience/Chapters";
+import Timeline from "@/features/experience/Timeline";
 
-export const metadata: Metadata = { title: "Experience" };
+const intro =
+  "Four years of building real products while studying Computer Engineering in Ahmedabad: client software, my own apps, and a steady focus on security.";
+
+export const metadata: Metadata = { title: "Experience", description: intro };
 
 export default function ExperiencePage() {
-  return <main />;
+  return (
+    <main>
+      <section
+        data-sec="Experience"
+        className="bg-ink text-paper flex min-h-[92vh] flex-col justify-end gap-[6vh] px-[4vw] pt-[22vh] pb-[6vh]"
+      >
+        <div className="mono-label text-muted flex flex-wrap justify-between gap-[4vw]">
+          <span data-scr>(Journey) 2022 — Now</span>
+          <span data-scr>Freelance · Products · Security</span>
+        </div>
+        <h1 className="headline text-[min(15vw,260px)] leading-[.8] uppercase">
+          <Frag>Experience</Frag>
+        </h1>
+        <div className="border-paper/20 grid grid-cols-1 gap-[4vw] border-t pt-[3vh] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <span className="mono-label text-muted">Introduction</span>
+          <p data-fade className="m-0 max-w-[640px] text-[clamp(18px,1.7vw,24px)] leading-[1.45]">
+            {intro}
+          </p>
+        </div>
+      </section>
+      <Chapters />
+      <section
+        data-sec="Education"
+        className="bg-paper text-ink relative z-2 px-[4vw] pt-[16vh] pb-[14vh]"
+      >
+        <SectionHeader title="Education" label="(04) Degree" />
+        <HoverRows rows={[{ k: education.years, t: education.title, d: education.desc }]} />
+      </section>
+      <section
+        data-sec="Skills"
+        className="bg-ink text-paper relative z-2 px-[4vw] pt-[16vh] pb-[14vh]"
+      >
+        <SectionHeader title="Skills & tools" label="(05) Daily stack" muted />
+        <ToolkitList groups={toolkit} />
+      </section>
+      <Timeline />
+    </main>
+  );
 }
