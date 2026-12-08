@@ -56,6 +56,21 @@ export const GallerySchema = z.object({
   aspect: z.string().regex(/^\d+ \/ \d+$/),
 });
 
+export const PROJECT_TYPES = [
+  "Web app",
+  "Mobile app",
+  "Dashboard / ERP",
+  "Backend / API",
+  "Other",
+] as const;
+export const BUDGETS = [
+  "Under ₹50k",
+  "₹50k – ₹1.5L",
+  "₹1.5L – ₹5L",
+  "₹5L+",
+  "Not sure yet",
+] as const;
+
 export const ContactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(120),
   email: z
@@ -64,8 +79,8 @@ export const ContactSchema = z.object({
     .min(1, "Please enter your email.")
     .max(254)
     .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "That email doesn’t look right."),
-  type: z.string().max(40).optional(),
-  budget: z.string().max(40).optional(),
+  type: z.union([z.literal(""), z.enum(PROJECT_TYPES)]).optional(),
+  budget: z.union([z.literal(""), z.enum(BUDGETS)]).optional(),
   message: z
     .string()
     .trim()

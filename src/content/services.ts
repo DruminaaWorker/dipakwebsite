@@ -27,7 +27,3 @@ export const services = titled([
   ["Dashboards & ERP", "Admin panels and internal tools that replace spreadsheets."],
   ["Backend & APIs", "Node.js, Express and PostgreSQL, with security in mind."],
 ]);
-
-export const projectTypes = ["Web app", "Mobile app", "Dashboard / ERP", "Backend / API", "Other"];
-
-export const budgets = ["Under ₹50k", "₹50k – ₹1.5L", "₹1.5L – ₹5L", "₹5L+", "Not sure yet"];
