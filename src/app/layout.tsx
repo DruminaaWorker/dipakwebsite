@@ -6,6 +6,7 @@ import ProgressBar from "@/components/layout/ProgressBar";
 import { siteUrl } from "@/lib/seo";
 import Cursor from "@/motion/Cursor";
 import PageTransition from "@/motion/PageTransition";
+import ScrollEffects from "@/motion/ScrollEffects";
 import SmoothScroll from "@/motion/SmoothScroll";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <Footer />
         <PageTransition />
+        <ScrollEffects />
         <div aria-hidden="true" className="grain" />
         <Cursor />
       </body>

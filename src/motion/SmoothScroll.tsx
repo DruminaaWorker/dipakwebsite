@@ -23,7 +23,7 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     if (reduced) return;
-    lenis = new Lenis({ lerp: 0.1, autoRaf: true });
+    lenis = new Lenis({ lerp: 0.1, autoRaf: true, anchors: { duration: 1.2 } });
     return () => {
       lenis?.destroy();
       lenis = null;

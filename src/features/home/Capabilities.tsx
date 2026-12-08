@@ -1,0 +1,41 @@
+import SectionHeader from "@/components/ui/SectionHeader";
+import { capabilities, capabilitiesMarquee } from "@/content/services";
+import { pad2 } from "@/lib/utils";
+
+export default function Capabilities() {
+  return (
+    <section
+      data-sec="Capabilities"
+      className="bg-paper text-ink overflow-hidden pt-[16vh] pb-[14vh]"
+    >
+      <div
+        aria-hidden="true"
+        data-hmove="-1"
+        className="headline text-[min(13vw,210px)] whitespace-nowrap uppercase will-change-transform"
+      >
+        {capabilitiesMarquee}
+      </div>
+      <div className="px-[4vw] pt-[12vh]">
+        <SectionHeader title="Capabilities" label="(04) What I do" />
+        <ul className="border-ink/20 border-b">
+          {capabilities.map((c, i) => (
+            <li key={c.title} className="group border-ink/20 relative overflow-hidden border-t">
+              {/* Accent fills up from the bottom on hover, drains to the top on leave. */}
+              <span
+                aria-hidden="true"
+                className="bg-accent ease-wipe absolute inset-0 origin-top scale-y-0 transition-transform duration-550 group-hover:origin-bottom group-hover:scale-y-100"
+              />
+              <div className="relative grid grid-cols-1 items-baseline gap-[2vw] py-[3vh] md:grid-cols-[80px_minmax(0,1fr)_minmax(0,1fr)]">
+                <span className="mono-label">{pad2(i + 1)}</span>
+                <span className="font-display text-[clamp(26px,3vw,48px)] leading-[1.05] font-medium tracking-[-.03em]">
+                  {c.title}
+                </span>
+                <span className="max-w-[440px] text-[17px] leading-[1.55]">{c.desc}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

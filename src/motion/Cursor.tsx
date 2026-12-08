@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { scramble } from "./reveal";
 
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 
@@ -25,6 +26,8 @@ export default function Cursor() {
       lab = "",
       raf = 0;
     let magnet: HTMLElement | null = null;
+    let tilt: HTMLElement | null = null;
+    let scr: HTMLElement | null = null;
 
     const onMove = (e: PointerEvent) => {
       mx = e.clientX;
@@ -42,6 +45,21 @@ export default function Cursor() {
         m.style.transform = `translate(${(mx - r.left - r.width / 2) * 0.3}px,${(my - r.top - r.height / 2) * 0.3}px)`;
       }
       magnet = m;
+
+      const tl = t?.closest<HTMLElement>("[data-tilt]") ?? null;
+      if (tilt && tilt !== tl) tilt.style.transform = "";
+      if (tl && !reduce.matches) {
+        const r = tl.getBoundingClientRect();
+        const a = (mx - r.left) / r.width - 0.5;
+        const b = (my - r.top) / r.height - 0.5;
+        tl.style.transition = `transform .4s ${EASE}`;
+        tl.style.transform = `perspective(1000px) rotateY(${a * 3.5}deg) rotateX(${-b * 3.5}deg)`;
+      }
+      tilt = tl;
+
+      const s = t?.closest<HTMLElement>("[data-scrh]") ?? null;
+      if (s && s !== scr && !reduce.matches) scramble(s.querySelector("[data-scrt]") ?? s);
+      scr = s;
     };
     const onLeave = () => {
       mx = my = -200;
@@ -70,6 +88,7 @@ export default function Cursor() {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       if (magnet) magnet.style.transform = "";
+      if (tilt) tilt.style.transform = "";
     };
   }, []);
 
