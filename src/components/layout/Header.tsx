@@ -59,6 +59,7 @@ export default function Header() {
       >
         <Link
           href="/"
+          data-scrh
           className="font-display pointer-events-auto justify-self-start text-[18px] font-semibold tracking-[-.03em] whitespace-nowrap"
         >
           Dipak Lonkar
@@ -80,13 +81,14 @@ export default function Header() {
                   key={n.href}
                   href={n.href}
                   aria-current={cur ? "page" : undefined}
+                  data-scrh
                   className="mono-label flex items-center gap-2"
                 >
                   <span
                     aria-hidden="true"
                     className={`ease-expo size-1.5 rounded-full bg-current transition-transform duration-350 ${cur ? "scale-100" : "scale-0"}`}
                   />
-                  {n.label}
+                  <span data-scrt>{n.label}</span>
                 </Link>
               );
             })}
@@ -94,6 +96,7 @@ export default function Header() {
           <Link
             href="/resume"
             aria-current={resCur ? "page" : undefined}
+            data-scrh
             className="mono-label hidden whitespace-nowrap md:inline"
           >
             Résumé

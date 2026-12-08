@@ -35,7 +35,7 @@ export default function Footer() {
         {site.email && (
           <div className="flex flex-col gap-3">
             <span className="mono-label text-muted">Email</span>
-            <a href={`mailto:${site.email}`} data-cursor="Mail" className={link}>
+            <a href={`mailto:${site.email}`} data-cursor="Mail" data-scrh className={link}>
               {site.email}
             </a>
             <span className="flex items-center gap-3">
@@ -56,22 +56,34 @@ export default function Footer() {
         <div className="flex flex-col gap-3">
           <span className="mono-label text-muted">Social</span>
           {site.linkedin && (
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className={link}>
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-scrh
+              className={link}
+            >
               LinkedIn ↗
             </a>
           )}
           {site.github && (
-            <a href={site.github} target="_blank" rel="noopener noreferrer" className={link}>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-scrh
+              className={link}
+            >
               GitHub ↗
             </a>
           )}
-          <Link href="/resume" className={link}>
+          <Link href="/resume" data-scrh className={link}>
             Résumé →
           </Link>
         </div>
         <div className="flex flex-col gap-3">
           <span className="mono-label text-muted">Local time</span>
-          <span aria-live="off" className="text-[18px] whitespace-nowrap tabular-nums">
+          <span aria-live="off" className="text-[18px] tabular-nums md:whitespace-nowrap">
             Ahmedabad <Clock />
           </span>
         </div>

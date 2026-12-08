@@ -101,7 +101,7 @@ export function initScrollEffects(startDelay: number) {
     .forEach((el) =>
       ScrollTrigger.create({
         trigger: el,
-        start: "top 88%",
+        start: "top 96%",
         once: true,
         onEnter: () => reveal(el, Math.max(0, startDelay - (performance.now() - t0) / 1000)),
       }),
