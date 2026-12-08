@@ -1,9 +1,8 @@
 export const dynamicParams = false;
 
-// Filled from content/projects.ts in Phase 3; until then every slug 404s.
-export function generateStaticParams(): { slug: string }[] {
-  return [];
-}
+import { projects } from "@/content/projects";
+
+export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
 
 export default function CaseStudyPage() {
   return <main />;
