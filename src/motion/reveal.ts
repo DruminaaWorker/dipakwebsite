@@ -33,23 +33,26 @@ export function scramble(el: Element | null) {
 const firstChild = (el: Element) => el.firstElementChild as HTMLElement | null;
 
 /** Hide reveal targets now; return a function that plays the reveal for one element. */
-function prepareReveals(root: ParentNode) {
-  root.querySelectorAll("[data-frag] [data-ch]").forEach((c) =>
-    gsap.set(c, {
-      opacity: 0,
-      filter: "blur(6px)",
-      x: rand(-70, 70),
-      y: rand(-90, 90),
-      rotation: rand(-45, 45),
-      scale: rand(0.3, 1.3),
-    }),
+function prepareReveals(els: HTMLElement[]) {
+  const all = (sel: string) => els.filter((el) => el.matches(sel));
+  all("[data-frag]").forEach((f) =>
+    f.querySelectorAll("[data-ch]").forEach((c) =>
+      gsap.set(c, {
+        opacity: 0,
+        filter: "blur(6px)",
+        x: rand(-70, 70),
+        y: rand(-90, 90),
+        rotation: rand(-45, 45),
+        scale: rand(0.3, 1.3),
+      }),
+    ),
   );
-  root.querySelectorAll("[data-mask]").forEach((el) => {
+  all("[data-mask]").forEach((el) => {
     const c = firstChild(el);
     if (c) gsap.set(c, { yPercent: 105 });
   });
-  root.querySelectorAll("[data-fade]").forEach((el) => gsap.set(el, { opacity: 0, y: 28 }));
-  root.querySelectorAll("[data-img]").forEach((el) => {
+  all("[data-fade]").forEach((el) => gsap.set(el, { opacity: 0, y: 28 }));
+  all("[data-img]").forEach((el) => {
     const c = firstChild(el);
     if (c) gsap.set(c, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.25 });
   });
@@ -92,20 +95,27 @@ function prepareReveals(root: ParentNode) {
 /**
  * Wires every scroll effect on the current page. Call inside gsap.context so a route
  * change reverts it. `startDelay` holds back reveals already in view while a loader or wipe plays.
+ * On a hard load, content already in view stays as server-painted (no flash, LCP not delayed).
  */
-export function initScrollEffects(startDelay: number) {
-  const reveal = prepareReveals(document);
+export function initScrollEffects(startDelay: number, firstLoad: boolean) {
+  const els = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      "[data-frag],[data-mask],[data-fade],[data-img],[data-scr]",
+    ),
+  ).filter((el) => !firstLoad || el.getBoundingClientRect().top >= window.innerHeight);
+  const reveal = prepareReveals(els);
   const t0 = performance.now();
-  document
-    .querySelectorAll<HTMLElement>("[data-frag],[data-mask],[data-fade],[data-img],[data-scr]")
-    .forEach((el) =>
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 96%",
-        once: true,
-        onEnter: () => reveal(el, Math.max(0, startDelay - (performance.now() - t0) / 1000)),
+  // One observer for all reveals: no per-element layout reads (ScrollTrigger is kept for scrubbed effects).
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        reveal(e.target as HTMLElement, Math.max(0, startDelay - (performance.now() - t0) / 1000));
       }),
-    );
+    { rootMargin: "0px 0px -4% 0px" },
+  );
+  els.forEach((el) => io.observe(el));
 
   // Big type drifts sideways with scroll.
   document.querySelectorAll<HTMLElement>("[data-hmove]").forEach((el) => {
@@ -198,5 +208,8 @@ export function initScrollEffects(startDelay: number) {
     );
   });
 
-  return () => mm.revert();
+  return () => {
+    io.disconnect();
+    mm.revert();
+  };
 }

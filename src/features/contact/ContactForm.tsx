@@ -31,7 +31,7 @@ const NOTES: Record<Status, string> = {
 };
 
 const field =
-  "w-full border-b border-paper/35 bg-transparent py-2.5 text-[20px] text-paper outline-none transition-colors duration-300 focus:border-accent aria-[invalid=true]:border-accent";
+  "w-full border-b border-paper/35 bg-transparent py-2.5 text-[20px] text-paper transition-colors duration-300 focus:border-accent aria-[invalid=true]:border-accent";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");

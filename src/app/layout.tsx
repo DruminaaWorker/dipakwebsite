@@ -37,10 +37,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
+        <a
+          href="#content"
+          className="mono-label bg-accent text-ink sr-only z-100 px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
         <SmoothScroll />
         <ProgressBar />
         <Header />
-        {children}
+        <div id="content" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
         <Footer />
         <PageTransition />
         <ScrollEffects />

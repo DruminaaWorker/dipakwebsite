@@ -59,7 +59,18 @@ export default function HeroCanvas() {
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<"none" | "gl" | "static">("none");
 
-  useEffect(() => setMode(!reduced && canRunWebGL() ? "gl" : "static"), [reduced]);
+  useEffect(() => {
+    if (reduced || !canRunWebGL()) return setMode("static");
+    // three.js is large: fetch and parse it once the page is idle so it doesn't block first interaction.
+    let idle = 0;
+    const start = () => (idle = requestIdleCallback(() => setMode("gl"), { timeout: 2500 }));
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      cancelIdleCallback(idle);
+    };
+  }, [reduced]);
 
   if (mode === "gl") return <HeroSphere onFail={() => setMode("static")} />;
   if (mode === "static") return <StaticSphere />;

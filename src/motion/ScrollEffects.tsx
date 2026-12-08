@@ -17,14 +17,16 @@ export default function ScrollEffects() {
 
   useLayoutEffect(() => {
     if (reduced) return;
-    // Wait out the home loader on first load, or the route wipe afterwards.
-    const delay = first.current && pathname === "/" ? 0.9 : 0.3;
+    const firstLoad = first.current;
     first.current = false;
     let revertMedia = () => {};
-    const ctx = gsap.context(() => {
-      revertMedia = initScrollEffects(delay);
-    });
+    const ctx = gsap.context(() => {});
+    // Wait out the route wipe before revealing what is already in view.
+    const run = () => ctx.add(() => (revertMedia = initScrollEffects(0.3, firstLoad)));
+    // Hard load: in-view content is already painted, so wire the rest when the main thread is idle.
+    const idle = firstLoad ? requestIdleCallback(run, { timeout: 1200 }) : (run(), 0);
     return () => {
+      cancelIdleCallback(idle);
       revertMedia();
       ctx.revert();
     };
