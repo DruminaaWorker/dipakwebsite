@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Frag from "@/components/ui/Frag";
-import { solutions } from "@/content/solutions";
+import type { Solution } from "@/content/schema";
 import { pad2 } from "@/lib/utils";
 import SolutionIcon from "./icons";
 
-const n = solutions.length;
 const line = "bg-paper/25 absolute inset-x-0 h-px";
 
-export default function Solutions() {
+export default function Solutions({ solutions }: { solutions: Solution[] }) {
+  const n = solutions.length;
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(-1);
   const [inView, setInView] = useState(false);

@@ -1,8 +1,9 @@
 import Frag from "@/components/ui/Frag";
-import { projects } from "@/content/projects";
+import { getPublishedProjects } from "@/features/admin/projects";
 import { pad2 } from "@/lib/utils";
 
-export default function WorkHead() {
+export default async function WorkHead() {
+  const projects = await getPublishedProjects();
   return (
     <section
       data-sec="Work"

@@ -1,10 +1,11 @@
 import ImageSlot from "@/components/ui/ImageSlot";
-import { chapters } from "@/content/experience";
+import { getSection } from "@/features/admin/content";
 import { findImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 
 /** Full-height chapters that stick and stack (≥768px); the covered one shrinks and darkens. */
-export default function Chapters() {
+export default async function Chapters() {
+  const chapters = await getSection("experience.chapters");
   return (
     <div>
       {chapters.map((c, i) => {

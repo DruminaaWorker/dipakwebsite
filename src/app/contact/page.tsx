@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Frag from "@/components/ui/Frag";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { services } from "@/content/services";
-import { site } from "@/content/site";
+import { getSection } from "@/features/admin/content";
 import ContactForm from "@/features/contact/ContactForm";
 import CopyEmail from "@/features/contact/CopyEmail";
 import { pad2 } from "@/lib/utils";
@@ -15,7 +14,11 @@ export const metadata: Metadata = {
 
 const info = "flex flex-col gap-2.5 border-t border-paper/20 pt-[2vh]";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [services, site] = await Promise.all([
+    getSection("services.services"),
+    getSection("site.settings"),
+  ]);
   const socials = [
     [
       "LinkedIn",

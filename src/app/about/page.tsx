@@ -6,17 +6,8 @@ import ImageSlot from "@/components/ui/ImageSlot";
 import NextStep from "@/components/ui/NextStep";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ToolkitList from "@/components/ui/ToolkitList";
-import {
-  beliefs,
-  gallery,
-  interests,
-  journey,
-  journeyMarquee,
-  mission,
-  vision,
-} from "@/content/about";
-import { toolkit } from "@/content/experience";
 import Gallery from "@/features/about/Gallery";
+import { getSection } from "@/features/admin/content";
 import { findImage, portraitImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 
@@ -28,7 +19,18 @@ export const metadata: Metadata = { title: "About", description: intro };
 const pad = "px-[4vw] pt-[16vh] pb-[14vh]";
 const ruled = "flex flex-col gap-3.5 border-t border-current/20 pt-[3vh]";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [beliefs, gallery, interests, journey, journeyMarquee, mission, vision, toolkit] =
+    await Promise.all([
+      getSection("about.beliefs"),
+      getSection("about.gallery"),
+      getSection("about.interests"),
+      getSection("about.journey"),
+      getSection("about.journey_marquee"),
+      getSection("about.mission"),
+      getSection("about.vision"),
+      getSection("experience.toolkit"),
+    ]);
   return (
     <main>
       <section

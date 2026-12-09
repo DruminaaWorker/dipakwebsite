@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/content/projects";
+import { getPublishedProjects } from "@/features/admin/projects";
 import { siteUrl } from "@/lib/seo";
 
-const routes = [
-  "",
-  "/work",
-  "/experience",
-  "/about",
-  "/contact",
-  "/resume",
-  ...projects.map((p) => `/work/${p.slug}`),
-];
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const routes = [
+    "",
+    "/work",
+    "/experience",
+    "/about",
+    "/contact",
+    "/resume",
+    ...(await getPublishedProjects()).map((p) => `/work/${p.slug}`),
+  ];
   return routes.map((path) => ({ url: `${siteUrl}${path}` }));
 }

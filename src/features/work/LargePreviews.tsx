@@ -1,11 +1,13 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { featuredProjects, projects } from "@/content/projects";
+import { getPublishedProjects } from "@/features/admin/projects";
 import { projectImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 
-export default function LargePreviews() {
+export default async function LargePreviews() {
+  const projects = await getPublishedProjects();
+  const featuredProjects = projects.filter((p) => p.featured);
   return (
     <section data-sec="Featured" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
       <SectionHeader title="Featured" label="(02) Large previews" large muted />

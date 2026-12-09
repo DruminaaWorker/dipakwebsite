@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Highlight from "@/components/ui/Highlight";
 import ImageSlot from "@/components/ui/ImageSlot";
-import { aboutPreview } from "@/content/about";
+import { getSection } from "@/features/admin/content";
 import { portraitImage } from "@/lib/images";
 
 const more =
   "mono-label text-paper hover:text-accent hover:border-accent inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors";
 
-export default function AboutPreview() {
+export default async function AboutPreview() {
+  const aboutPreview = await getSection("about.preview");
   return (
     <section data-sec="About" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
       <div className="grid grid-cols-1 items-end gap-[5vw] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

@@ -3,12 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { menuNav, site } from "@/content/site";
+import type { NavItem, Site } from "@/features/admin/content";
 import { getLenis } from "@/motion/SmoothScroll";
 import { isCurrent, pad2 } from "@/lib/utils";
 import Clock from "./Clock";
 
-export default function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function Menu({
+  open,
+  onClose,
+  site,
+  menuNav,
+}: {
+  open: boolean;
+  onClose: () => void;
+  site: Site;
+  menuNav: NavItem[];
+}) {
   const pathname = usePathname();
 
   useEffect(() => {

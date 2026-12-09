@@ -1,8 +1,12 @@
 import SectionHeader from "@/components/ui/SectionHeader";
-import { capabilities, capabilitiesMarquee } from "@/content/services";
+import { getSection } from "@/features/admin/content";
 import { pad2 } from "@/lib/utils";
 
-export default function Capabilities() {
+export default async function Capabilities() {
+  const [capabilities, capabilitiesMarquee] = await Promise.all([
+    getSection("services.capabilities"),
+    getSection("services.capabilities_marquee"),
+  ]);
   return (
     <section
       data-sec="Capabilities"

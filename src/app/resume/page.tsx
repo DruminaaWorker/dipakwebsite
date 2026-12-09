@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Frag from "@/components/ui/Frag";
-import { cvExperience, cvSecurity, cvSkills, education, languages } from "@/content/experience";
-import { projects } from "@/content/projects";
-import { site } from "@/content/site";
+import { getSection } from "@/features/admin/content";
+import { getPublishedProjects } from "@/features/admin/projects";
 import { fileExists } from "@/lib/images";
 
 const summary =
@@ -33,7 +32,17 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-export default function ResumePage() {
+export default async function ResumePage() {
+  const [cvExperience, cvSecurity, cvSkills, education, languages, projects, site] =
+    await Promise.all([
+      getSection("resume.experience"),
+      getSection("resume.security"),
+      getSection("resume.skills"),
+      getSection("experience.education"),
+      getSection("resume.languages"),
+      getPublishedProjects(),
+      getSection("site.settings"),
+    ]);
   const hasPdf = fileExists("resume/resume.pdf");
   return (
     <main>

@@ -1,8 +1,9 @@
 import SectionHeader from "@/components/ui/SectionHeader";
-import { timeline } from "@/content/experience";
+import { getSection } from "@/features/admin/content";
 
 /** Line fills and dots light up with scroll (motion/reveal.ts). Reduced motion: fully lit. */
-export default function Timeline() {
+export default async function Timeline() {
+  const timeline = await getSection("experience.timeline");
   return (
     <section
       data-sec="Timeline"

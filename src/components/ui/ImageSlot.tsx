@@ -1,6 +1,9 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
+/** An assigned image: delivery URL, alt text and CSS object-position from its focal point. */
+export type SlotImage = { src: string; alt: string; position: string };
+
 /**
  * Image frame with the clip reveal. Renders an empty, decorative dark box until the
  * owner adds the real file (src stays null); never a stock or placeholder image.
@@ -15,8 +18,11 @@ export default function ImageSlot({
   innerClassName = "absolute inset-0",
   parallax,
   priority = false,
+  position,
   children,
 }: {
+  /** CSS object-position, e.g. "30% 60%" (the image's focal point). */
+  position?: string;
   /** Scroll parallax travel in %, paired with an oversized innerClassName. */
   parallax?: number;
   src: string | null;
@@ -47,6 +53,7 @@ export default function ImageSlot({
               sizes={sizes}
               priority={priority}
               className="object-cover"
+              style={position ? { objectPosition: position } : undefined}
             />
           )}
           {children}

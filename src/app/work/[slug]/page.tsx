@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getNextProject, getProject, projects } from "@/content/projects";
+import { getPublishedProjects, getVisibleProjects } from "@/features/admin/projects";
 import ArchitectureFlow from "@/features/case-study/ArchitectureFlow";
 import CaseHero from "@/features/case-study/CaseHero";
 import NextProject from "@/features/case-study/NextProject";
@@ -16,24 +16,27 @@ import {
 import { projectImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 
-export const dynamicParams = false;
-
-export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
+// New slugs render on first request; unknown or unpublished ones 404 (drafts show only in admin preview).
+export const generateStaticParams = async () =>
+  (await getPublishedProjects()).map(({ slug }) => ({ slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProject((await params).slug);
+  const { slug } = await params;
+  const p = (await getVisibleProjects()).find((x) => x.slug === slug);
   return p ? { title: p.name, description: p.desc } : {};
 }
 
 export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
-  const p = getProject(slug);
-  if (!p) notFound();
+  const projects = await getVisibleProjects();
+  const i = projects.findIndex((x) => x.slug === slug);
+  if (i < 0) notFound();
+  const p = projects[i];
   return (
     <main>
-      <CaseHero p={p} n={pad2(projects.indexOf(p) + 1)} hero={projectImage(slug, "hero")} />
+      <CaseHero p={p} n={pad2(i + 1)} hero={projectImage(slug, "hero")} />
       <Overview p={p} />
       <Problem p={p} />
       <Goals p={p} />
@@ -45,7 +48,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <Features p={p} />
       <Challenges p={p} />
       <Results p={p} />
-      <NextProject p={getNextProject(slug)} />
+      <NextProject p={projects[(i + 1) % projects.length]} />
     </main>
   );
 }

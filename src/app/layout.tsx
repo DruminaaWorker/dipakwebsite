@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import ProgressBar from "@/components/layout/ProgressBar";
+import PublicChrome from "@/components/layout/PublicChrome";
+import { getSection } from "@/features/admin/content";
 import { siteUrl } from "@/lib/seo";
 import Cursor from "@/motion/Cursor";
 import PageTransition from "@/motion/PageTransition";
@@ -33,27 +35,36 @@ export const metadata: Metadata = {
     "I’m Dipak Lonkar, an independent software developer building digital products, web applications, and meaningful experiences.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [site, primaryNav, menuNav] = await Promise.all([
+    getSection("site.settings"),
+    getSection("site.primary_nav"),
+    getSection("site.menu_nav"),
+  ]);
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
-        <a
-          href="#content"
-          className="mono-label bg-accent text-ink sr-only z-100 px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-        >
-          Skip to content
-        </a>
-        <SmoothScroll />
-        <ProgressBar />
-        <Header />
+        <PublicChrome>
+          <a
+            href="#content"
+            className="mono-label bg-accent text-ink sr-only z-100 px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          >
+            Skip to content
+          </a>
+          <SmoothScroll />
+          <ProgressBar />
+          <Header site={site} primaryNav={primaryNav} menuNav={menuNav} />
+        </PublicChrome>
         <div id="content" tabIndex={-1} className="outline-none">
           {children}
         </div>
-        <Footer />
-        <PageTransition />
-        <ScrollEffects />
-        <div aria-hidden="true" className="grain" />
-        <Cursor />
+        <PublicChrome>
+          <Footer site={site} />
+          <PageTransition />
+          <ScrollEffects />
+          <div aria-hidden="true" className="grain" />
+          <Cursor />
+        </PublicChrome>
       </body>
     </html>
   );

@@ -1,14 +1,15 @@
 import { ImageResponse } from "next/og";
-import { getProject, projects } from "@/content/projects";
+import { getProject, getPublishedProjects } from "@/features/admin/projects";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Case study — Dipak Lonkar";
 
-export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
+export const generateStaticParams = async () =>
+  (await getPublishedProjects()).map(({ slug }) => ({ slug }));
 
 export default async function OgImage({ params }: { params: Promise<{ slug: string }> }) {
-  const p = getProject((await params).slug);
+  const p = await getProject((await params).slug);
   return new ImageResponse(
     <div
       style={{

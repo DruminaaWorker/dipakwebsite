@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { featuredProjects, projects } from "@/content/projects";
+import { getPublishedProjects } from "@/features/admin/projects";
 import { projectImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 import LiquidImage from "./LiquidImage";
@@ -9,7 +9,9 @@ import LiquidImage from "./LiquidImage";
 const caseLink =
   "mono-label text-ink hover:text-ink inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors hover:border-accent";
 
-export default function SelectedWork() {
+export default async function SelectedWork() {
+  const projects = await getPublishedProjects();
+  const featuredProjects = projects.filter((p) => p.featured);
   return (
     <section
       id="selected"

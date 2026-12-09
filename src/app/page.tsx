@@ -1,15 +1,17 @@
 import NextStep from "@/components/ui/NextStep";
+import { getSection } from "@/features/admin/content";
 import AboutPreview from "@/features/home/AboutPreview";
 import Capabilities from "@/features/home/Capabilities";
 import Hero from "@/features/home/Hero";
 import SelectedWork from "@/features/home/SelectedWork/SelectedWork";
 import Solutions from "@/features/home/Solutions/Solutions";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const solutions = await getSection("solutions.items");
   return (
     <main>
       <Hero />
-      <Solutions />
+      <Solutions solutions={solutions} />
       <SelectedWork />
       <AboutPreview />
       <Capabilities />

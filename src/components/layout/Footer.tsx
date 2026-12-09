@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content/site";
+import type { Site } from "@/features/admin/content";
 import { scrollToTop } from "@/motion/SmoothScroll";
 import { playWipe } from "@/motion/PageTransition";
 import Clock from "./Clock";
 
 const link = "w-max text-[18px] whitespace-nowrap text-paper hover:text-accent";
 
-export default function Footer() {
+export default function Footer({ site }: { site: Site }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);

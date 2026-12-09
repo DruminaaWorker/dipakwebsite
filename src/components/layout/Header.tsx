@@ -3,13 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { primaryNav } from "@/content/site";
+import type { NavItem, Site } from "@/features/admin/content";
 import { isCurrent, pad2 } from "@/lib/utils";
 import Menu from "./Menu";
 
 const INK_BG = "rgb(17, 17, 17)";
 
-export default function Header() {
+export default function Header({
+  site,
+  primaryNav,
+  menuNav,
+}: {
+  site: Site;
+  primaryNav: NavItem[];
+  menuNav: NavItem[];
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [onLight, setOnLight] = useState(false);
@@ -124,7 +132,7 @@ export default function Header() {
           </button>
         </nav>
       </header>
-      <Menu open={open} onClose={close} />
+      <Menu open={open} onClose={close} site={site} menuNav={menuNav} />
     </>
   );
 }

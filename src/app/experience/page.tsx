@@ -3,7 +3,7 @@ import Frag from "@/components/ui/Frag";
 import HoverRows from "@/components/ui/HoverRows";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ToolkitList from "@/components/ui/ToolkitList";
-import { education, toolkit } from "@/content/experience";
+import { getSection } from "@/features/admin/content";
 import Chapters from "@/features/experience/Chapters";
 import Timeline from "@/features/experience/Timeline";
 
@@ -12,7 +12,11 @@ const intro =
 
 export const metadata: Metadata = { title: "Experience", description: intro };
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const [education, toolkit] = await Promise.all([
+    getSection("experience.education"),
+    getSection("experience.toolkit"),
+  ]);
   return (
     <main>
       <section
