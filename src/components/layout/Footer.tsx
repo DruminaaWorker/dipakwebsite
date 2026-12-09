@@ -104,10 +104,11 @@ export default function Footer() {
           </button>
         </div>
       </div>
-      {/* Sized to fit the 92vw content width: the name renders ~6.4em wide, so 14vw. */}
+      {/* Name renders ~6.4em wide: 12vw ≈ 77vw, centred, leaves ±7.6vw inside the 4vw gutters for the ±6.4vw drift. */}
       <div
         aria-hidden="true"
-        className="headline mt-[10vh] px-[4vw] text-[14vw] leading-[.8] whitespace-nowrap uppercase"
+        data-hmove="-.4"
+        className="headline mt-[10vh] px-[4vw] text-center text-[12vw] leading-[.8] whitespace-nowrap uppercase will-change-transform"
       >
         Dipak Lonkar<span className="text-accent">.</span>
       </div>
