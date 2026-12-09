@@ -2,13 +2,17 @@ import Link from "next/link";
 import Highlight from "@/components/ui/Highlight";
 import ImageSlot from "@/components/ui/ImageSlot";
 import { getSection } from "@/features/admin/content";
-import { portraitImage } from "@/lib/images";
+import { getSiteImages } from "@/features/admin/media";
 
 const more =
   "mono-label text-paper hover:text-accent hover:border-accent inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors";
 
 export default async function AboutPreview() {
-  const aboutPreview = await getSection("about.preview");
+  const [aboutPreview, { slots }] = await Promise.all([
+    getSection("about.preview"),
+    getSiteImages(),
+  ]);
+  const portrait = slots.portrait;
   return (
     <section data-sec="About" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
       <div className="grid grid-cols-1 items-end gap-[5vw] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -32,8 +36,9 @@ export default async function AboutPreview() {
           </div>
         </div>
         <ImageSlot
-          src={portraitImage()}
-          alt="Portrait of Dipak Lonkar"
+          src={portrait?.src ?? null}
+          position={portrait?.position}
+          alt={portrait?.alt || "Portrait of Dipak Lonkar"}
           aspect="4 / 5"
           sizes="(min-width: 768px) 420px, 92vw"
           className="w-full max-w-[420px] justify-self-end"

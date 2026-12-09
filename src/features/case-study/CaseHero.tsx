@@ -1,9 +1,9 @@
 import Link from "next/link";
 import StackLogos from "@/components/StackLogos";
-import ImageSlot from "@/components/ui/ImageSlot";
+import ImageSlot, { type SlotImage } from "@/components/ui/ImageSlot";
 import type { Project } from "@/content/schema";
 
-export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero: string | null }) {
+export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero?: SlotImage }) {
   const meta = [
     ["Role", p.role],
     ["Year", p.year],
@@ -48,8 +48,9 @@ export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero: 
       </section>
       <section className="bg-ink text-paper px-[4vw] pb-[12vh]">
         <ImageSlot
-          src={hero}
-          alt={`${p.name} screenshot`}
+          src={hero?.src ?? null}
+          position={hero?.position}
+          alt={hero?.alt || `${p.name} screenshot`}
           aspect="var(--hero-ar)"
           className="[--hero-ar:4/5] md:[--hero-ar:21/9]"
           innerClassName="absolute inset-x-0 -inset-y-[10%]"

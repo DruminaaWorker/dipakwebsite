@@ -1,4 +1,4 @@
-import ImageSlot from "@/components/ui/ImageSlot";
+import ImageSlot, { type SlotImage } from "@/components/ui/ImageSlot";
 import SectionHeader from "@/components/ui/SectionHeader";
 import type { Project } from "@/content/schema";
 
@@ -7,7 +7,7 @@ export default function ArchitectureFlow({
   shots,
 }: {
   p: Project;
-  shots: [string | null, string | null];
+  shots: [SlotImage | undefined, SlotImage | undefined];
 }) {
   return (
     <section data-sec="Architecture" className="bg-paper text-ink px-[4vw] pt-[16vh] pb-[14vh]">
@@ -28,11 +28,12 @@ export default function ArchitectureFlow({
         ))}
       </ol>
       <div className="grid grid-cols-1 gap-[2vw] md:grid-cols-2">
-        {shots.map((src, i) => (
+        {shots.map((img, i) => (
           <ImageSlot
             key={i}
-            src={src}
-            alt={`${p.name} screenshot ${i + 1}`}
+            src={img?.src ?? null}
+            position={img?.position}
+            alt={img?.alt || `${p.name} screenshot ${i + 1}`}
             aspect="4 / 3"
             sizes="(min-width: 768px) 46vw, 92vw"
             className={i ? "md:mt-[10vh]" : ""}

@@ -1,16 +1,20 @@
 import ImageSlot from "@/components/ui/ImageSlot";
 import { getSection } from "@/features/admin/content";
-import { findImage } from "@/lib/images";
+import { chapterSlot, getSiteImages } from "@/features/admin/media";
 import { pad2 } from "@/lib/utils";
 
 /** Full-height chapters that stick and stack (≥768px); the covered one shrinks and darkens. */
 export default async function Chapters() {
-  const chapters = await getSection("experience.chapters");
+  const [chapters, { slots }] = await Promise.all([
+    getSection("experience.chapters"),
+    getSiteImages(),
+  ]);
   return (
     <div>
       {chapters.map((c, i) => {
         const dark = i % 2 === 1;
         const n = pad2(i + 1);
+        const img = slots[chapterSlot(i)];
         return (
           <section
             key={c.role}
@@ -44,8 +48,9 @@ export default async function Chapters() {
               </div>
               <div className="relative hidden min-w-0 items-center justify-end md:flex">
                 <ImageSlot
-                  src={findImage(`images/experience/chapter-${n}`)}
-                  alt={`${c.role} photo`}
+                  src={img?.src ?? null}
+                  position={img?.position}
+                  alt={img?.alt || `${c.role} photo`}
                   aspect="4 / 5"
                   sizes="500px"
                   className="max-h-[64vh] w-full max-w-[500px]"

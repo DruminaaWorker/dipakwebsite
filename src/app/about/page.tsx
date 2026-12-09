@@ -8,7 +8,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import ToolkitList from "@/components/ui/ToolkitList";
 import Gallery from "@/features/about/Gallery";
 import { getSection } from "@/features/admin/content";
-import { findImage, portraitImage } from "@/lib/images";
+import { gallerySlot, getSiteImages } from "@/features/admin/media";
 import { pad2 } from "@/lib/utils";
 
 const intro =
@@ -20,7 +20,7 @@ const pad = "px-[4vw] pt-[16vh] pb-[14vh]";
 const ruled = "flex flex-col gap-3.5 border-t border-current/20 pt-[3vh]";
 
 export default async function AboutPage() {
-  const [beliefs, gallery, interests, journey, journeyMarquee, mission, vision, toolkit] =
+  const [beliefs, gallery, interests, journey, journeyMarquee, mission, vision, toolkit, images] =
     await Promise.all([
       getSection("about.beliefs"),
       getSection("about.gallery"),
@@ -30,7 +30,9 @@ export default async function AboutPage() {
       getSection("about.mission"),
       getSection("about.vision"),
       getSection("experience.toolkit"),
+      getSiteImages(),
     ]);
+  const portrait = images.slots.portrait;
   return (
     <main>
       <section
@@ -52,8 +54,9 @@ export default async function AboutPage() {
           </p>
         </div>
         <ImageSlot
-          src={portraitImage()}
-          alt="Portrait of Dipak Lonkar"
+          src={portrait?.src ?? null}
+          position={portrait?.position}
+          alt={portrait?.alt || "Portrait of Dipak Lonkar"}
           aspect="4 / 5"
           sizes="(min-width: 768px) 460px, 92vw"
           className="w-full max-w-[460px] justify-self-end"
@@ -134,7 +137,7 @@ export default async function AboutPage() {
         <Gallery
           items={gallery.map((g, i) => ({
             ...g,
-            src: findImage(`images/about/gallery-${pad2(i + 1)}`),
+            src: images.slots[gallerySlot(i)]?.src ?? null,
           }))}
         />
       </section>

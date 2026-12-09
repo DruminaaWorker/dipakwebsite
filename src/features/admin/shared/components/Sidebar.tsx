@@ -5,6 +5,7 @@ import { logoutAction, logoutAllAction } from "@/features/admin/auth";
 const NAV = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/media", label: "Media" },
 ];
 
 const item = "mono-label text-paper hover:text-accent block py-2";

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import SectionHeader from "@/components/ui/SectionHeader";
+import { getSiteImages } from "@/features/admin/media";
 import { getPublishedProjects } from "@/features/admin/projects";
-import { projectImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 import LiquidImage from "./LiquidImage";
 
@@ -10,7 +10,7 @@ const caseLink =
   "mono-label text-ink hover:text-ink inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors hover:border-accent";
 
 export default async function SelectedWork() {
-  const projects = await getPublishedProjects();
+  const [projects, images] = await Promise.all([getPublishedProjects(), getSiteImages()]);
   const featuredProjects = projects.filter((p) => p.featured);
   return (
     <section
@@ -41,6 +41,7 @@ export default async function SelectedWork() {
       <div className="flex flex-col gap-[10vh]">
         {featuredProjects.map((p) => {
           const href = `/work/${p.slug}`;
+          const hero = images.projects[p.slug]?.hero;
           return (
             <article
               key={p.slug}
@@ -57,8 +58,9 @@ export default async function SelectedWork() {
                 >
                   <LiquidImage>
                     <ImageSlot
-                      src={projectImage(p.slug, "hero")}
-                      alt={`${p.name} screenshot`}
+                      src={hero?.src ?? null}
+                      position={hero?.position}
+                      alt={hero?.alt || `${p.name} screenshot`}
                       aspect="16 / 10"
                       sizes="(min-width: 768px) 58vw, 92vw"
                     />

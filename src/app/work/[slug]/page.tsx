@@ -13,7 +13,7 @@ import {
   Problem,
   Results,
 } from "@/features/case-study/Sections";
-import { projectImage } from "@/lib/images";
+import { getSiteImages } from "@/features/admin/media";
 import { pad2 } from "@/lib/utils";
 
 // New slugs render on first request; unknown or unpublished ones 404 (drafts show only in admin preview).
@@ -30,20 +30,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
-  const projects = await getVisibleProjects();
+  const [projects, images] = await Promise.all([getVisibleProjects(), getSiteImages()]);
   const i = projects.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
   const p = projects[i];
+  const img = images.projects[slug] ?? {};
   return (
     <main>
-      <CaseHero p={p} n={pad2(i + 1)} hero={projectImage(slug, "hero")} />
+      <CaseHero p={p} n={pad2(i + 1)} hero={img.hero} />
       <Overview p={p} />
       <Problem p={p} />
       <Goals p={p} />
       <Approach p={p} />
       <ArchitectureFlow
         p={p}
-        shots={[projectImage(slug, "shot-1"), projectImage(slug, "shot-2")]}
+        shots={[img["shot-1"], img["shot-2"]]}
       />
       <Features p={p} />
       <Challenges p={p} />

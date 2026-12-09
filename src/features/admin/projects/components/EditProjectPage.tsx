@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
+import { ProjectImages } from "@/features/admin/media/pages";
 import { getProjectById } from "../server/queries";
 import ProjectForm from "./ProjectForm";
 
@@ -37,6 +38,7 @@ export default async function EditProjectPage({
           Saved. The public site updates within seconds.
         </p>
       )}
+      <ProjectImages projectId={rec.id} csrf={csrfToken(s)} />
       <ProjectForm
         key={rec.updatedAt}
         csrf={csrfToken(s)}

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import SectionHeader from "@/components/ui/SectionHeader";
+import { getSiteImages } from "@/features/admin/media";
 import { getPublishedProjects } from "@/features/admin/projects";
-import { projectImage } from "@/lib/images";
 import { pad2 } from "@/lib/utils";
 
 export default async function LargePreviews() {
-  const projects = await getPublishedProjects();
+  const [projects, images] = await Promise.all([getPublishedProjects(), getSiteImages()]);
   const featuredProjects = projects.filter((p) => p.featured);
   return (
     <section data-sec="Featured" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
@@ -21,8 +21,9 @@ export default async function LargePreviews() {
             className={`text-paper hover:text-paper flex flex-col gap-[2vh] ${i % 2 ? "md:mt-[18vh]" : ""}`}
           >
             <ImageSlot
-              src={projectImage(p.slug, "hero")}
-              alt={`${p.name} screenshot`}
+              src={images.projects[p.slug]?.hero?.src ?? null}
+              position={images.projects[p.slug]?.hero?.position}
+              alt={images.projects[p.slug]?.hero?.alt || `${p.name} screenshot`}
               aspect="4 / 5"
               sizes="(min-width: 768px) 46vw, 92vw"
             />
