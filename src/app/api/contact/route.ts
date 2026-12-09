@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ContactSchema } from "@/content/schema";
+import { saveContactMessage } from "@/features/admin/inbox";
+import { dbConfigured } from "@/lib/db/client";
 import { emailConfigured, sendContactEmail } from "@/lib/email";
 import { allow } from "@/lib/rate-limit";
 
@@ -39,14 +41,29 @@ export async function POST(req: NextRequest) {
     return fail(400, "invalid", { fields });
   }
 
-  if (!emailConfigured()) return fail(503, "not_configured");
+  // Saved before emailing, so a failed email never loses a message. Without a DB: email only, as before.
+  let saved = false;
+  let alert = true;
+  if (dbConfigured()) {
+    try {
+      const r = await saveContactMessage(parsed.data, ip);
+      if (r.limited) return fail(429, "rate_limited");
+      saved = true;
+      alert = r.alert;
+    } catch (e) {
+      console.error("contact: save failed:", e instanceof Error ? e.name : "unknown");
+    }
+  }
+  if (!alert) return NextResponse.json({ ok: true });
+
+  if (!emailConfigured()) return saved ? NextResponse.json({ ok: true }) : fail(503, "not_configured");
 
   try {
     await sendContactEmail(parsed.data);
   } catch (e) {
     // Status only; never the visitor's data.
     console.error("contact: delivery failed:", e instanceof Error ? e.message : "unknown");
-    return fail(502, "delivery_failed");
+    if (!saved) return fail(502, "delivery_failed");
   }
   return NextResponse.json({ ok: true });
 }

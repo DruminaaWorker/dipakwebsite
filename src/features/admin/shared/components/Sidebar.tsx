@@ -6,6 +6,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/media", label: "Media" },
+  { href: "/admin/inbox", label: "Inbox" },
 ];
 
 const item = "mono-label text-paper hover:text-accent block py-2";

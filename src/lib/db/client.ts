@@ -13,6 +13,8 @@ export class MissingRow extends Error {
   name = "MissingRow";
 }
 
+export const dbConfigured = () => sql !== null;
+
 export function db() {
   if (!sql) throw new Error("DATABASE_URL is not set");
   return sql;
