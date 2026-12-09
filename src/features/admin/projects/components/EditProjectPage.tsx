@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
+import { Revisions } from "@/features/admin/audit/pages";
 import { ProjectImages } from "@/features/admin/media/pages";
 import { getProjectById } from "../server/queries";
 import ProjectForm from "./ProjectForm";
@@ -47,6 +48,7 @@ export default async function EditProjectPage({
         wasPublished={rec.status === "published"}
         initial={{ ...p, publish: rec.status }}
       />
+      <Revisions entity="project" entityId={rec.id} csrf={csrfToken(s)} />
     </div>
   );
 }

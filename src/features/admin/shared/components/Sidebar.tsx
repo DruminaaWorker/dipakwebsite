@@ -9,6 +9,8 @@ const NAV = [
   { href: "/admin/media", label: "Media" },
   { href: "/admin/inbox", label: "Inbox" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/activity", label: "Activity" },
+  { href: "/admin/trash", label: "Trash" },
 ];
 
 const item = "mono-label text-paper hover:text-accent block py-2";

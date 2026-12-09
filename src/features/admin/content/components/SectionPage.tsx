@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Revisions } from "@/features/admin/audit/pages";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
 import { getSection } from "../server/queries";
 import { FIXED_LENGTH, SECTIONS, SETTINGS_SECTIONS, isSectionKey, sectionTitle } from "../sections";
@@ -27,6 +28,7 @@ export default async function SectionPage({ params }: { params: Promise<{ key: s
         fixed={FIXED_LENGTH.includes(key)}
         csrf={csrfToken(s)}
       />
+      <Revisions entity="content" entityId={key} csrf={csrfToken(s)} />
     </div>
   );
 }
