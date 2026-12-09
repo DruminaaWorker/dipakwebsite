@@ -9,11 +9,15 @@ export default function CopyEmail({ email }: { email: string }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = () =>
-    navigator.clipboard.writeText(email).then(() => {
-      clearTimeout(timer.current);
-      setCopied(true);
-      timer.current = setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        clearTimeout(timer.current);
+        setCopied(true);
+        timer.current = setTimeout(() => setCopied(false), 2000);
+      })
+      // Clipboard refused (some in-app browsers): open the mail app instead.
+      .catch(() => (location.href = `mailto:${email}`));
 
   return (
     <div className="flex flex-wrap items-baseline gap-5">

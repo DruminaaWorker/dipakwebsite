@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
+import { cancelIdle, onIdle } from "@/lib/utils";
 import { initScrollEffects } from "./reveal";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -24,9 +25,9 @@ export default function ScrollEffects() {
     // Wait out the route wipe before revealing what is already in view.
     const run = () => ctx.add(() => (revertMedia = initScrollEffects(0.3, firstLoad)));
     // Hard load: in-view content is already painted, so wire the rest when the main thread is idle.
-    const idle = firstLoad ? requestIdleCallback(run, { timeout: 1200 }) : (run(), 0);
+    const idle = firstLoad ? onIdle(run, 1200) : (run(), 0);
     return () => {
-      cancelIdleCallback(idle);
+      cancelIdle(idle);
       revertMedia();
       ctx.revert();
     };

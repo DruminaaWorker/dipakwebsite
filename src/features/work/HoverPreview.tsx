@@ -15,6 +15,8 @@ export default function HoverPreview({
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Hidden on touch screens, so don't run the animation loop there.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     const el = box.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let mx = -400,

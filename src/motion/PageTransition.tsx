@@ -141,7 +141,7 @@ export default function PageTransition() {
       firstPath.current = false;
       return;
     }
-    playWipe(LABELS[pathname] ?? "");
+    playWipe(LABELS[pathname] ?? (pathname.startsWith("/work/") ? "Work" : ""));
   }, [pathname]);
 
   const hideLoader = useCallback(() => setLoader(false), []);

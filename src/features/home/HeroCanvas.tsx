@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { cancelIdle, onIdle } from "@/lib/utils";
 import { useReducedMotion } from "@/motion/useReducedMotion";
 
 const HeroSphere = dynamic(() => import("./HeroSphere"), { ssr: false });
@@ -63,12 +64,12 @@ export default function HeroCanvas() {
     if (reduced || !canRunWebGL()) return setMode("static");
     // three.js is large: fetch and parse it once the page is idle so it doesn't block first interaction.
     let idle = 0;
-    const start = () => (idle = requestIdleCallback(() => setMode("gl"), { timeout: 2500 }));
+    const start = () => (idle = onIdle(() => setMode("gl"), 2500));
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
       window.removeEventListener("load", start);
-      cancelIdleCallback(idle);
+      cancelIdle(idle);
     };
   }, [reduced]);
 

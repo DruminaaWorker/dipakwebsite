@@ -1,7 +1,7 @@
 export const site = {
   name: "Dipak Lonkar",
   // Empty until the owner confirms them; every UI spot hides itself while empty.
-  email: "",
+  email: "druminaa.dev@gmail.com",
   linkedin: "",
   github: "",
 };

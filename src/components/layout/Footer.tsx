@@ -15,11 +15,15 @@ export default function Footer() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copyEmail = () =>
-    navigator.clipboard.writeText(site.email).then(() => {
-      clearTimeout(timer.current);
-      setCopied(true);
-      timer.current = setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard
+      .writeText(site.email)
+      .then(() => {
+        clearTimeout(timer.current);
+        setCopied(true);
+        timer.current = setTimeout(() => setCopied(false), 2000);
+      })
+      // Clipboard refused (some in-app browsers): open the mail app instead.
+      .catch(() => (location.href = `mailto:${site.email}`));
 
   const toTop = () => {
     playWipe("Home");
@@ -108,7 +112,8 @@ export default function Footer() {
         Dipak Lonkar<span className="text-accent">.</span>
       </div>
       <div className="mono-label text-muted flex flex-wrap justify-between gap-4 px-[4vw] pt-[5vh]">
-        <span>© 2026 Dipak Lonkar</span>
+        {/* Year is baked in at build; suppress the mismatch when a visitor's clock has rolled over. */}
+        <span suppressHydrationWarning>© {new Date().getFullYear()} Dipak Lonkar</span>
         <span>Built in Ahmedabad</span>
       </div>
     </footer>

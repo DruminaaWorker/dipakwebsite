@@ -1,9 +1,16 @@
+import nodemailer from "nodemailer";
 import type { ContactInput } from "@/content/schema";
 
 export const emailConfigured = () =>
-  !!(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL);
+  !!(
+    process.env.SMTP_HOST &&
+    process.env.SMTP_USER &&
+    process.env.SMTP_PASS &&
+    process.env.CONTACT_TO_EMAIL &&
+    process.env.CONTACT_FROM_EMAIL
+  );
 
-/** Sends the enquiry to the owner via Resend's REST API (plain text; visitor set as reply-to). */
+/** Sends the enquiry to the owner over SMTP (plain text; visitor set as reply-to). */
 export async function sendContactEmail(input: ContactInput) {
   const name = input.name.replace(/[\r\n]+/g, " ");
   const text = [
@@ -15,20 +22,22 @@ export async function sendContactEmail(input: ContactInput) {
     input.message,
   ].join("\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: process.env.CONTACT_FROM_EMAIL,
-      to: [process.env.CONTACT_TO_EMAIL],
-      reply_to: input.email,
-      subject: `New project enquiry from ${name}`,
-      text,
-    }),
-    signal: AbortSignal.timeout(10_000),
+  const port = Number(process.env.SMTP_PORT) || 465;
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: port === 465, // 465 = implicit TLS; 587 upgrades via STARTTLS
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
   });
-  if (!res.ok) throw new Error(`Resend responded ${res.status}`);
+
+  await transporter.sendMail({
+    from: process.env.CONTACT_FROM_EMAIL,
+    to: process.env.CONTACT_TO_EMAIL,
+    replyTo: input.email,
+    subject: `New project enquiry from ${name}`,
+    text,
+  });
 }
