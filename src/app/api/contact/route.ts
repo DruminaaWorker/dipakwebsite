@@ -62,7 +62,9 @@ export async function POST(req: NextRequest) {
     await sendContactEmail(parsed.data);
   } catch (e) {
     // Status only; never the visitor's data.
-    console.error("contact: delivery failed:", e instanceof Error ? e.message : "unknown");
+    // Name and SMTP code only: messages can echo addresses.
+    const code = e && typeof e === "object" && "code" in e ? String(e.code) : undefined;
+    console.error("contact: delivery failed", { error: e instanceof Error ? e.name : "unknown", code });
     if (!saved) return fail(502, "delivery_failed");
   }
   return NextResponse.json({ ok: true });
