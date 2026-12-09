@@ -26,6 +26,9 @@ export const ProjectSchema = z.object({
   challenges: z.array(pair).min(1),
   results: text,
   resList: z.array(text).min(1),
+  // Search/share overrides; the name and desc are used when empty.
+  metaTitle: text.max(70).optional(),
+  metaDescription: text.max(300).optional(),
 });
 
 export const ProjectsSchema = z

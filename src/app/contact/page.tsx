@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import Frag from "@/components/ui/Frag";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { getSection } from "@/features/admin/content";
 import ContactForm from "@/features/contact/ContactForm";
 import CopyEmail from "@/features/contact/CopyEmail";
+import { pageMetadata } from "@/features/admin/seo";
 import { pad2 } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Tell me what you’re building. I’ll reply with questions, a rough plan and a timeline, usually within 2 days.",
-};
+export const generateMetadata = () => pageMetadata("contact");
 
 const info = "flex flex-col gap-2.5 border-t border-paper/20 pt-[2vh]";
 

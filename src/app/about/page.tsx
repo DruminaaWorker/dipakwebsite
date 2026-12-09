@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Frag from "@/components/ui/Frag";
 import Highlight from "@/components/ui/Highlight";
 import HoverRows from "@/components/ui/HoverRows";
@@ -9,12 +8,13 @@ import ToolkitList from "@/components/ui/ToolkitList";
 import Gallery from "@/features/about/Gallery";
 import { getSection } from "@/features/admin/content";
 import { gallerySlot, getSiteImages } from "@/features/admin/media";
+import { pageMetadata } from "@/features/admin/seo";
 import { pad2 } from "@/lib/utils";
 
 const intro =
   "I’m an independent software developer from Ahmedabad, India. I build web apps, mobile apps and internal tools, usually end to end.";
 
-export const metadata: Metadata = { title: "About", description: intro };
+export const generateMetadata = () => pageMetadata("about");
 
 const pad = "px-[4vw] pt-[16vh] pb-[14vh]";
 const ruled = "flex flex-col gap-3.5 border-t border-current/20 pt-[3vh]";

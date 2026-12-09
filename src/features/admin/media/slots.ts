@@ -1,9 +1,13 @@
-// Slot names, as stored in media_slots.slot (the migration's CHECK uses the same pattern).
-export const PROJECT_IMAGES = ["hero", "shot-1", "shot-2"] as const;
+// Slot names, as stored in media_slots.slot (the migrations' CHECK uses the same pattern).
+export const PROJECT_IMAGES = ["hero", "shot-1", "shot-2", "og"] as const;
 export type ProjectImageName = (typeof PROJECT_IMAGES)[number];
 
+/** Pages that can have their own share image. */
+export const OG_PAGES = ["home", "work", "experience", "about", "contact", "resume"] as const;
+export type OgPage = (typeof OG_PAGES)[number];
+
 export const SLOT =
-  /^(project:[0-9a-f-]{36}:(hero|shot-1|shot-2)|portrait|gallery:[0-9]{2}|chapter:[0-9]{2})$/;
+  /^(project:[0-9a-f-]{36}:(hero|shot-1|shot-2|og)|portrait|gallery:[0-9]{2}|chapter:[0-9]{2}|og:(home|work|experience|about|contact|resume))$/;
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -11,13 +15,18 @@ export const projectSlot = (id: string, name: ProjectImageName) => `project:${id
 /** Same numbering the old /public file names used: gallery-01, chapter-01, ... */
 export const gallerySlot = (i: number) => `gallery:${two(i + 1)}`;
 export const chapterSlot = (i: number) => `chapter:${two(i + 1)}`;
+export const ogSlot = (page: OgPage) => `og:${page}`;
 
 export function parseProjectSlot(slot: string) {
-  const m = /^project:([0-9a-f-]{36}):(hero|shot-1|shot-2)$/.exec(slot);
+  const m = /^project:([0-9a-f-]{36}):(hero|shot-1|shot-2|og)$/.exec(slot);
   return m ? { projectId: m[1], name: m[2] as ProjectImageName } : null;
 }
 
 export const objectPosition = (x: number, y: number) => `${x}% ${y}%`;
+
+/** Cloudinary crop to the 1200×630 share-card size. */
+export const ogImageUrl = (src: string) =>
+  src.replace("/image/upload/", "/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/");
 
 /** Human label for "Used in" lists. */
 export function slotLabel(slot: string, projectNames: Map<string, string>) {
@@ -25,5 +34,6 @@ export function slotLabel(slot: string, projectNames: Map<string, string>) {
   if (p) return `${projectNames.get(p.projectId) ?? "Deleted project"} · ${p.name}`;
   if (slot === "portrait") return "Portrait";
   const [kind, n] = slot.split(":");
+  if (kind === "og") return `Share image · ${n}`;
   return `${kind === "gallery" ? "Gallery" : "Chapter"} ${n}`;
 }

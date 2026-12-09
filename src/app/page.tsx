@@ -6,6 +6,9 @@ import Capabilities from "@/features/home/Capabilities";
 import Hero from "@/features/home/Hero";
 import SelectedWork from "@/features/home/SelectedWork/SelectedWork";
 import Solutions from "@/features/home/Solutions/Solutions";
+import { pageMetadata } from "@/features/admin/seo";
+
+export const generateMetadata = () => pageMetadata("home");
 
 export default async function HomePage() {
   const [solutions, order] = await Promise.all([

@@ -1,7 +1,7 @@
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
 import { getSection } from "@/features/admin/content";
 import { getAssignments, listMedia } from "../server/queries";
-import { chapterSlot, gallerySlot } from "../slots";
+import { OG_PAGES, chapterSlot, gallerySlot, ogSlot } from "../slots";
 import MediaLibrary from "./MediaLibrary";
 import MediaPicker from "./MediaPicker";
 import UploadButton from "./UploadButton";
@@ -22,6 +22,7 @@ export default async function MediaPage() {
     { slot: "portrait", label: "Portrait (home and About)" },
     ...gallery.map((g, i) => ({ slot: gallerySlot(i), label: `About gallery: ${g.caption}` })),
     ...chapters.map((c, i) => ({ slot: chapterSlot(i), label: `Experience chapter: ${c.role}` })),
+    ...OG_PAGES.map((p) => ({ slot: ogSlot(p), label: `Share image: ${p} page (1200×630 crop)` })),
   ];
 
   return (

@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Frag from "@/components/ui/Frag";
 import { getSection, hasResumePdf } from "@/features/admin/content";
 import { getPublishedProjects } from "@/features/admin/projects";
+import { pageMetadata } from "@/features/admin/seo";
 
 const summary =
   "Software developer building web apps, mobile apps and internal tools end to end, from database design to the interface, with a steady focus on security.";
 
-export const metadata: Metadata = { title: "Résumé", description: summary };
+export const generateMetadata = () => pageMetadata("resume");
 
 const asideHead = "mono-label border-t border-ink/20 pt-[2vh]";
 const asideLink =

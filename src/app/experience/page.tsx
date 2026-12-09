@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Frag from "@/components/ui/Frag";
 import HoverRows from "@/components/ui/HoverRows";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -6,11 +5,12 @@ import ToolkitList from "@/components/ui/ToolkitList";
 import { getSection } from "@/features/admin/content";
 import Chapters from "@/features/experience/Chapters";
 import Timeline from "@/features/experience/Timeline";
+import { pageMetadata } from "@/features/admin/seo";
 
 const intro =
   "Four years of building real products while studying Computer Engineering in Ahmedabad: client software, my own apps, and a steady focus on security.";
 
-export const metadata: Metadata = { title: "Experience", description: intro };
+export const generateMetadata = () => pageMetadata("experience");
 
 export default async function ExperiencePage() {
   const [education, toolkit] = await Promise.all([

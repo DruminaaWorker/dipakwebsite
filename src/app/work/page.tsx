@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import { getSiteImages } from "@/features/admin/media";
 import { getPublishedProjects } from "@/features/admin/projects";
 import LargePreviews from "@/features/work/LargePreviews";
 import ProjectIndex from "@/features/work/ProjectIndex";
 import WorkHead from "@/features/work/WorkHead";
+import { pageMetadata } from "@/features/admin/seo";
 import { pad2 } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "Web apps, mobile apps and internal tools I’ve designed and built end to end, from the database to the interface.",
-};
+export const generateMetadata = () => pageMetadata("work");
 
 export default async function WorkPage() {
   const [projects, images] = await Promise.all([getPublishedProjects(), getSiteImages()]);

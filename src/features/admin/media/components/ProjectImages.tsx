@@ -6,6 +6,7 @@ const LABELS = {
   hero: "Hero (cards and case-study header)",
   "shot-1": "Screenshot 1",
   "shot-2": "Screenshot 2",
+  og: "Share image (link previews; 1200×630 crop). Empty = generated card",
 };
 
 /** Image pickers for one project. The caller has already checked the admin session. */

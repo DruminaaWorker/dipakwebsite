@@ -44,6 +44,8 @@ export function projectFromForm(form: FormData): ProjectFormValues {
     challenges,
     results: str(form, "results"),
     resList: lines(form, "resList"),
+    metaTitle: optional("metaTitle"),
+    metaDescription: optional("metaDescription"),
     publish: str(form, "publish"),
   };
 }

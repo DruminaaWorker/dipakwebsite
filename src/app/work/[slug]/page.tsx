@@ -25,7 +25,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getVisibleProjects()).find((x) => x.slug === slug);
-  return p ? { title: p.name, description: p.desc } : {};
+  return p ? { title: p.metaTitle ?? p.name, description: p.metaDescription ?? p.desc } : {};
 }
 
 export default async function CaseStudyPage({ params }: Props) {

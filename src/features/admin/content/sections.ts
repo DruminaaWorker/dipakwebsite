@@ -12,6 +12,7 @@ import {
   TimelineSchema,
   TitledSchema,
 } from "@/content/schema";
+import { pageSeo } from "@/content/seo";
 import * as services from "@/content/services";
 import * as site from "@/content/site";
 import { solutions } from "@/content/solutions";
@@ -19,6 +20,16 @@ import { HighlightSchema, NavItemSchema, SiteSchema } from "./schema";
 
 const text = z.string().min(1);
 const section = <T>(schema: z.ZodType<T>, fallback: T) => ({ schema, fallback });
+
+const PageSeoSchema = z.object({ title: z.string().trim().max(70), description: text.max(300) });
+const SeoPagesSchema = z.object({
+  home: PageSeoSchema,
+  work: PageSeoSchema,
+  experience: PageSeoSchema,
+  about: PageSeoSchema,
+  contact: PageSeoSchema,
+  resume: PageSeoSchema,
+});
 
 /** Home page blocks after the hero, in their default order. */
 export const HOME_SECTIONS = ["solutions", "selected", "about", "capabilities", "next"] as const;
@@ -56,6 +67,7 @@ export const SECTIONS = {
   "site.settings": section(SiteSchema, site.site),
   "site.primary_nav": section(z.array(NavItemSchema), site.primaryNav),
   "site.menu_nav": section(z.array(NavItemSchema), site.menuNav),
+  "seo.pages": section(SeoPagesSchema, pageSeo),
 };
 
 export type SectionKey = keyof typeof SECTIONS;
@@ -73,7 +85,7 @@ export const CONTENT_GROUPS: [string, SectionKey[]][] = [
   ["Résumé", ["resume.experience", "resume.skills", "resume.security", "resume.languages"]],
   ["Services", ["services.services"]],
 ];
-export const SETTINGS_SECTIONS: SectionKey[] = ["site.settings", "site.primary_nav", "site.menu_nav"];
+export const SETTINGS_SECTIONS: SectionKey[] = ["site.settings", "site.primary_nav", "site.menu_nav", "seo.pages"];
 
 export const sectionTitle = (k: SectionKey) => {
   const s = k.split(".")[1].replace(/_/g, " ");

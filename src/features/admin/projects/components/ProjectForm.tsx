@@ -132,6 +132,12 @@ export default function ProjectForm({ csrf, initial, id, updatedAt, wasPublished
       />
       {area("results", "Results")}
       {area("resList", "Result highlights", LINES, true)}
+      {text("metaTitle", "Search title (optional)", "Up to 70 characters. Empty = the project name.")}
+      {area(
+        "metaDescription",
+        "Search description (optional)",
+        "Up to 300 characters. Empty = the short description.",
+      )}
 
       <div className="border-ink/20 flex flex-wrap items-center gap-8 border-t pt-6">
         <label className="mono-label flex items-center gap-2">
