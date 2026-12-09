@@ -20,8 +20,19 @@ import { HighlightSchema, NavItemSchema, SiteSchema } from "./schema";
 const text = z.string().min(1);
 const section = <T>(schema: z.ZodType<T>, fallback: T) => ({ schema, fallback });
 
+/** Home page blocks after the hero, in their default order. */
+export const HOME_SECTIONS = ["solutions", "selected", "about", "capabilities", "next"] as const;
+const HomeSectionsSchema = z
+  .array(z.object({ id: z.enum(HOME_SECTIONS), visible: z.boolean() }))
+  .length(HOME_SECTIONS.length)
+  .refine((a) => new Set(a.map((s) => s.id)).size === a.length, "Each section must appear once.");
+
 /** Every editable content section: its Zod schema and the bundled src/content value it falls back to. */
 export const SECTIONS = {
+  "home.sections": section(
+    HomeSectionsSchema,
+    HOME_SECTIONS.map((id) => ({ id, visible: true })),
+  ),
   "about.preview": section(HighlightSchema, about.aboutPreview),
   "about.mission": section(HighlightSchema, about.mission),
   "about.vision": section(text, about.vision),
@@ -48,4 +59,24 @@ export const SECTIONS = {
 };
 
 export type SectionKey = keyof typeof SECTIONS;
+
+export const isSectionKey = (k: string): k is SectionKey => Object.hasOwn(SECTIONS, k);
+
+/** Arrays in these sections keep their length: items can be edited and reordered, not added or removed. */
+export const FIXED_LENGTH: readonly SectionKey[] = ["home.sections", "solutions.items"];
+
+/** Admin navigation. Site settings and navigation are edited under Settings. */
+export const CONTENT_GROUPS: [string, SectionKey[]][] = [
+  ["Home", ["home.sections", "solutions.items", "services.capabilities", "services.capabilities_marquee", "about.preview"]],
+  ["About", ["about.mission", "about.vision", "about.journey_marquee", "about.journey", "about.beliefs", "about.interests", "about.gallery"]],
+  ["Experience", ["experience.chapters", "experience.timeline", "experience.education", "experience.toolkit"]],
+  ["Résumé", ["resume.experience", "resume.skills", "resume.security", "resume.languages"]],
+  ["Services", ["services.services"]],
+];
+export const SETTINGS_SECTIONS: SectionKey[] = ["site.settings", "site.primary_nav", "site.menu_nav"];
+
+export const sectionTitle = (k: SectionKey) => {
+  const s = k.split(".")[1].replace(/_/g, " ");
+  return `${k.split(".")[0]} · ${s}`;
+};
 export type SectionValue<K extends SectionKey> = (typeof SECTIONS)[K]["fallback"];

@@ -5,6 +5,7 @@ import { logoutAction, logoutAllAction } from "@/features/admin/auth";
 const NAV = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/content", label: "Content" },
   { href: "/admin/media", label: "Media" },
   { href: "/admin/inbox", label: "Inbox" },
 ];

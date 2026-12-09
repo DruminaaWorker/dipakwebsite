@@ -12,5 +12,19 @@ export const SiteSchema = z.object({
   github: optionalHttps,
 });
 
+export type ActionResult = { ok: true } | { ok: false; error: string };
+
+/** "experience.chapters › #2 › points": readable location of the first validation problem. */
+export function firstIssue(issues: { path: PropertyKey[]; message: string }[]) {
+  const i = issues[0];
+  const where = i.path.map((p) => (typeof p === "number" ? `#${p + 1}` : String(p))).join(" › ");
+  return where ? `${where}: ${i.message}` : i.message;
+}
+
+const PDF_MAX = 4 * 1024 * 1024;
+/** Checks the bytes, not the file name or the browser-sent type. */
+export const isPdf = (b: Buffer) =>
+  b.length > 0 && b.length <= PDF_MAX && b.subarray(0, 5).toString("latin1") === "%PDF-";
+
 export type NavItem = z.infer<typeof NavItemSchema>;
 export type Site = z.infer<typeof SiteSchema>;
