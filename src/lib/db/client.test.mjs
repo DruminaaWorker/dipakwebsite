@@ -14,3 +14,12 @@ test("readOr serves the fallback on a missing row or any read error", async (t) 
   assert.equal(await readOr("t", "fallback", () => Promise.reject(new MissingRow())), "fallback");
   assert.equal(await readOr("t", "fallback", () => Promise.reject(new Error("boom"))), "fallback");
 });
+
+test("readOr skips the DB for a while after a network error", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const down = Object.assign(new Error("down"), { code: "ENOTFOUND" });
+  assert.equal(await readOr("t", "fallback", () => Promise.reject(down)), "fallback");
+  let called = false;
+  assert.equal(await readOr("t", "fallback", async () => ((called = true), "db")), "fallback");
+  assert.equal(called, false);
+});

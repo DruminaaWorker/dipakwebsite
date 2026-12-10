@@ -5,8 +5,19 @@ const url = process.env.DATABASE_URL;
 
 // Supabase transaction pooler: no prepared statements; one connection per serverless instance.
 const sql = url
-  ? postgres(url, { prepare: false, max: 1, idle_timeout: 20, connect_timeout: 10 })
+  ? postgres(url, { prepare: false, max: 1, idle_timeout: 20, connect_timeout: 5 })
   : null;
+
+// After a network failure, skip the DB for a while so each render doesn't wait out the timeout again.
+const NETWORK_ERRORS = new Set([
+  "CONNECT_TIMEOUT",
+  "ENOTFOUND",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
+]);
+let dbDownUntil = 0;
 
 /** Thrown by a read when its row isn't there yet; errors are never cached, so the fallback isn't either. */
 export class MissingRow extends Error {
@@ -22,11 +33,12 @@ export function db() {
 
 /** Runs a DB read; serves the bundled src/content value when there is no DB, no row or invalid data. */
 export async function readOr<T>(name: string, fallback: T, read: () => Promise<T>): Promise<T> {
-  if (!sql) return fallback;
+  if (!sql || Date.now() < dbDownUntil) return fallback;
   try {
     return await read();
   } catch (e) {
     const code = e && typeof e === "object" && "code" in e ? String(e.code) : undefined;
+    if (code && NETWORK_ERRORS.has(code)) dbDownUntil = Date.now() + 30_000;
     console.error("db read failed", { name, error: e instanceof Error ? e.name : "unknown", code });
     return fallback;
   }
