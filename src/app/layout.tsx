@@ -35,6 +35,10 @@ export const metadata: Metadata = {
     "I’m Dipak Lonkar, an independent software developer building digital products, web applications, and meaningful experiences.",
 };
 
+// Saves refresh pages at once by tag. This is the safety net: a page built while the database was
+// unreachable has no tags, and would otherwise keep the bundled text until the next deploy.
+export const revalidate = 300;
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [site, primaryNav, menuNav] = await Promise.all([
     getSection("site.settings"),

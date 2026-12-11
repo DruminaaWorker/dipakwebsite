@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
+import { PageHeader } from "@/features/admin/shared/ui";
 import type { ProjectFormValues } from "../schema";
 import ProjectForm from "./ProjectForm";
 
@@ -30,11 +30,12 @@ const EMPTY: ProjectFormValues = {
 export default async function NewProjectPage() {
   const s = await requireAdmin();
   return (
-    <div className="flex flex-col gap-8">
-      <Link href="/admin/projects" className="mono-label hover:text-accent w-max text-[13px]">
-        ← Projects
-      </Link>
-      <h1 className="headline text-[clamp(40px,5vw,72px)] uppercase">New project</h1>
+    <div className="flex flex-col gap-7">
+      <PageHeader
+        title="New project"
+        note="Save it as a draft first. You can add images after the first save."
+        back={{ href: "/admin/projects", label: "Projects" }}
+      />
       <ProjectForm csrf={csrfToken(s)} initial={EMPTY} />
     </div>
   );

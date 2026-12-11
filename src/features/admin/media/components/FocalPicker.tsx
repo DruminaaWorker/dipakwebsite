@@ -36,7 +36,13 @@ export default function FocalPicker({
         className="bg-ink relative block w-full cursor-crosshair overflow-hidden"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
-        <Image src={src} alt="" fill sizes="(min-width: 1280px) 30vw, 90vw" className="object-cover" />
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 30vw, 90vw"
+          className="object-cover"
+        />
         <span
           aria-hidden="true"
           className="border-paper bg-accent absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
@@ -45,8 +51,8 @@ export default function FocalPicker({
       </button>
       <span className="flex gap-3">
         {(["x", "y"] as const).map((axis) => (
-          <label key={axis} className="mono-label flex items-center gap-2 text-[12px]">
-            Focus {axis} %
+          <label key={axis} className="flex items-center gap-2 text-[14px]">
+            {axis === "x" ? "Across %" : "Down %"}
             <input
               type="number"
               min={0}

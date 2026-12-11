@@ -1,9 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { inputClass } from "@/features/admin/shared/ui";
-
-const small = "mono-label hover:text-accent cursor-pointer py-1 text-[12px]";
+import { inputClass, quietBtn } from "@/features/admin/shared/ui";
 
 /** Editable "label / text" rows, posted as parallel `<name>.label` and `<name>.text` fields. */
 export default function PairRows({
@@ -30,7 +28,7 @@ export default function PairRows({
       className="flex flex-col gap-3 border-0 p-0"
       aria-describedby={error ? `${name}-error` : undefined}
     >
-      <legend className="mono-label mb-2">{legend}</legend>
+      <legend className="mb-2 text-[15px] font-medium">{legend}</legend>
       {rows.map(({ key, pair }, i) => (
         <div
           key={key}
@@ -47,12 +45,13 @@ export default function PairRows({
             name={`${name}.text`}
             defaultValue={pair[1]}
             aria-label={`${legend} ${i + 1}: description`}
+            placeholder="Description"
             className={inputClass}
           />
           <button
             type="button"
             onClick={() => setRows((r) => r.filter((x) => x.key !== key))}
-            className={small}
+            className={quietBtn}
             aria-label={`Remove ${legend} row ${i + 1}`}
           >
             Remove
@@ -62,12 +61,12 @@ export default function PairRows({
       <button
         type="button"
         onClick={() => setRows((r) => [...r, row(["", ""])])}
-        className={`${small} w-max`}
+        className={`${quietBtn} -ml-2.5 w-max`}
       >
-        + Add row
+        + Add another
       </button>
       {error && (
-        <p id={`${name}-error`} className="text-accent m-0 text-[14px]">
+        <p id={`${name}-error`} className="text-danger m-0 text-[14px]">
           {error}
         </p>
       )}

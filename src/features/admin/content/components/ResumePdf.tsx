@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { cardClass, dangerBtn, secondaryBtn } from "@/features/admin/shared/ui";
 import type { ActionResult } from "../schema";
 import { deleteResumeAction } from "../server/actions";
 
-const btn = "mono-label hover:text-accent cursor-pointer text-[12px] disabled:opacity-40";
 const FAILED: ActionResult = { ok: false, error: "Something went wrong. Nothing was saved." };
 
 export default function ResumePdf({ hasPdf, csrf }: { hasPdf: boolean; csrf: string }) {
@@ -29,7 +29,7 @@ export default function ResumePdf({ hasPdf, csrf }: { hasPdf: boolean; csrf: str
     });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`${cardClass} flex flex-col gap-3 p-5`}>
       <p className="m-0">
         {hasPdf ? (
           <>
@@ -44,7 +44,7 @@ export default function ResumePdf({ hasPdf, csrf }: { hasPdf: boolean; csrf: str
         )}
       </p>
       <span className="flex flex-wrap items-center gap-5">
-        <label className={btn}>
+        <label className={secondaryBtn}>
           {pending ? "Working…" : hasPdf ? "Replace PDF" : "Upload PDF"}
           <input
             type="file"
@@ -68,16 +68,16 @@ export default function ResumePdf({ hasPdf, csrf }: { hasPdf: boolean; csrf: str
               f.set("csrf", csrf);
               start(async () => done(await deleteResumeAction(f).catch(() => FAILED), "Removed."));
             }}
-            className={btn}
+            className={dangerBtn}
           >
             Remove PDF
           </button>
         )}
-        <span role="status" className="mono-label text-[12px]">
+        <span role="status" className="text-[15px]">
           {status}
         </span>
       </span>
-      <p className="m-0 text-[14px] opacity-70">PDF only, up to 4 MB.</p>
+      <p className="text-ink/70 m-0 text-[14px]">PDF only, up to 4 MB.</p>
     </div>
   );
 }

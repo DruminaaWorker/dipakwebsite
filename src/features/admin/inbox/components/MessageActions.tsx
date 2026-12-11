@@ -2,23 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { STATUSES, type ActionResult, type Status } from "../schema";
+import { dangerBtn, secondaryBtn } from "@/features/admin/shared/ui";
+import { STATUSES, statusLabel, type ActionResult, type Status } from "../schema";
 import { deleteMessageAction, updateMessageAction } from "../server/actions";
 
-const btn =
-  "mono-label border-ink/30 hover:border-accent hover:text-accent aria-pressed:bg-ink aria-pressed:text-paper cursor-pointer border px-3 py-2 text-[12px] disabled:opacity-40";
+const btn = `${secondaryBtn} aria-pressed:bg-ink aria-pressed:text-paper`;
 const FAILED: ActionResult = { ok: false, error: "Something went wrong. Nothing was saved." };
 
 export default function MessageActions({
   id,
   status,
-  read,
   archived,
   csrf,
 }: {
   id: string;
   status: Status;
-  read: boolean;
   archived: boolean;
   csrf: string;
 }) {
@@ -34,11 +32,14 @@ export default function MessageActions({
     });
 
   // Each button is its own small form: the CSRF token and values travel as hidden fields.
-  const flag = (field: string, value: string, text: string, pressed?: boolean) => (
-    <form
-      key={`${field}:${value}`}
-      action={(f) => run(() => updateMessageAction(f), () => router.refresh())}
-    >
+  const flag = (
+    field: string,
+    value: string,
+    text: string,
+    pressed?: boolean,
+    done = () => router.refresh(),
+  ) => (
+    <form key={`${field}:${value}`} action={(f) => run(() => updateMessageAction(f), done)}>
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="field" value={field} />
@@ -51,26 +52,31 @@ export default function MessageActions({
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Status" className="flex flex-wrap gap-2">
-        {STATUSES.map((st) => flag("status", st, st, st === status))}
+      <div role="group" aria-label="Status" className="flex flex-wrap items-center gap-2">
+        <span className="text-ink/70 mr-1">Status</span>
+        {STATUSES.map((st) => flag("status", st, statusLabel(st), st === status))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {flag("read", read ? "0" : "1", read ? "Mark unread" : "Mark read")}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Back to the list: staying here would open the message again and mark it read. */}
+        {flag("read", "0", "Mark unread", undefined, () => router.push("/admin/inbox"))}
         {flag("archived", archived ? "0" : "1", archived ? "Unarchive" : "Archive")}
         <form
           action={(f) => {
             if (confirm("Delete this message? It stays in the trash for 30 days."))
-              run(() => deleteMessageAction(f), () => router.push("/admin/inbox"));
+              run(
+                () => deleteMessageAction(f),
+                () => router.push("/admin/inbox"),
+              );
           }}
         >
           <input type="hidden" name="csrf" value={csrf} />
           <input type="hidden" name="id" value={id} />
-          <button type="submit" disabled={pending} className={btn}>
+          <button type="submit" disabled={pending} className={dangerBtn}>
             Delete
           </button>
         </form>
       </div>
-      <p aria-live="polite" className="mono-label m-0 min-h-[1.5em] text-[12px]">
+      <p aria-live="polite" className="m-0 min-h-[1.5em] text-[15px]">
         {msg}
       </p>
     </div>

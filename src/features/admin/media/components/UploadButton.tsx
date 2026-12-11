@@ -2,22 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { primaryBtn, secondaryBtn } from "@/features/admin/shared/ui";
 import { ACCEPT, MAX_UPLOAD_BYTES, withCsrf, type ActionResult } from "../schema";
 import { finalizeUploadAction, signUploadAction } from "../server/actions";
-
-const btn =
-  "mono-label hover:text-accent focus-within:outline-accent cursor-pointer text-[12px] focus-within:outline-2";
 
 /** Signed browser-direct upload to Cloudinary, then server-side verification. */
 export default function UploadButton({
   csrf,
   replaceId,
   label = "Upload image",
+  primary,
   onDone,
 }: {
   csrf: string;
   replaceId?: string;
   label?: string;
+  primary?: boolean;
   onDone?: (mediaId: string) => void;
 }) {
   const router = useRouter();
@@ -58,8 +58,8 @@ export default function UploadButton({
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-3">
-      <label className={btn}>
+    <span className="flex flex-wrap items-center">
+      <label className={primary ? primaryBtn : secondaryBtn}>
         {busy ? "Uploading…" : label}
         <input
           ref={input}
@@ -70,7 +70,7 @@ export default function UploadButton({
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
       </label>
-      <span aria-live="polite" className="mono-label text-[12px]">
+      <span aria-live="polite" className={status ? "ml-3 text-[15px]" : ""}>
         {status}
       </span>
     </span>

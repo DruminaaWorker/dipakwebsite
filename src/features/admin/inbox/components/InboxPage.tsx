@@ -1,22 +1,35 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
-import { inputClass } from "@/features/admin/shared/ui";
-import { FilterSchema, PAGE_SIZE, STATUSES, formatDate, type Filters } from "../schema";
+import {
+  Badge,
+  Empty,
+  PageHeader,
+  Pager,
+  cardClass,
+  inputClass,
+  rowLink,
+  secondaryBtn,
+} from "@/features/admin/shared/ui";
+import {
+  FilterSchema,
+  PAGE_SIZE,
+  STATUSES,
+  formatDate,
+  statusLabel,
+  type Filters,
+} from "../schema";
 import { listMessages } from "../server/queries";
 import { getInboxSettings, purgeOld } from "../server/service";
 import InboxSettingsForm from "./InboxSettings";
 
-const label = "mono-label flex flex-col gap-2 text-[12px]";
-const link = "mono-label hover:text-accent text-[13px]";
-
-/** Same filters, another page. */
-function pageHref(f: Filters, page: number) {
+function inboxHref(f: Partial<Filters>) {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
   if (f.status) p.set("status", f.status);
   if (f.unread) p.set("unread", "1");
   if (f.archived) p.set("archived", "1");
-  if (page > 1) p.set("page", String(page));
+  if (f.page && f.page > 1) p.set("page", String(f.page));
   const s = p.toString();
   return s ? `/admin/inbox?${s}` : "/admin/inbox";
 }
@@ -28,94 +41,116 @@ export default async function InboxPage({
 }) {
   const s = await requireAdmin();
   const f = FilterSchema.parse(await searchParams);
-  const settings = await getInboxSettings();
-  await purgeOld(settings.retentionDays);
-  const { rows, total } = await listMessages(f);
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const [settings, { rows, total }] = await Promise.all([getInboxSettings(), listMessages(f)]);
+  // Expired messages are removed once the page has been sent, so nobody waits for it.
+  after(() =>
+    purgeOld(settings.retentionDays).catch((e) =>
+      console.error("inbox: purge failed", { error: e instanceof Error ? e.name : "unknown" }),
+    ),
+  );
+  const tabs = [
+    { label: "All", href: inboxHref({}), on: !f.unread && !f.archived },
+    { label: "Unread", href: inboxHref({ unread: "1" }), on: !!f.unread && !f.archived },
+    { label: "Archived", href: inboxHref({ archived: "1" }), on: !!f.archived },
+  ];
 
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="headline text-[clamp(40px,5vw,72px)] uppercase">Inbox</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Messages" />
 
-      <form method="get" role="search" className="flex flex-wrap items-end gap-5">
-        <label className={`${label} min-w-[220px] flex-1`}>
-          Search name, email or message
-          <input name="q" type="search" defaultValue={f.q} maxLength={200} className={inputClass} />
-        </label>
-        <label className={label}>
-          Status
-          <select name="status" defaultValue={f.status ?? ""} className={inputClass}>
-            <option value="">Any</option>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <nav aria-label="Message lists" className="flex gap-1">
+          {tabs.map((t) => (
+            <Link
+              key={t.label}
+              href={t.href}
+              aria-current={t.on ? "page" : undefined}
+              className="hover:bg-ink/5 hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper px-4 py-2 text-[15px]"
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+        {/* Keyed so the fields follow the URL when a tab is chosen. */}
+        <form
+          key={inboxHref({ ...f, page: 1 })}
+          method="get"
+          role="search"
+          className="flex flex-1 flex-wrap justify-end gap-2"
+        >
+          {f.unread && <input type="hidden" name="unread" value="1" />}
+          {f.archived && <input type="hidden" name="archived" value="1" />}
+          <input
+            name="q"
+            type="search"
+            aria-label="Search name, email or message"
+            placeholder="Search messages"
+            defaultValue={f.q}
+            maxLength={200}
+            className={`${inputClass} min-w-[160px] flex-1 md:max-w-[260px]`}
+          />
+          <select
+            name="status"
+            aria-label="Status"
+            defaultValue={f.status ?? ""}
+            className={`${inputClass} !w-auto`}
+          >
+            <option value="">Any status</option>
             {STATUSES.map((st) => (
               <option key={st} value={st}>
-                {st}
+                {statusLabel(st)}
               </option>
             ))}
           </select>
-        </label>
-        <label className="mono-label flex items-center gap-2 py-3 text-[12px]">
-          <input type="checkbox" name="unread" value="1" defaultChecked={!!f.unread} />
-          Unread only
-        </label>
-        <label className="mono-label flex items-center gap-2 py-3 text-[12px]">
-          <input type="checkbox" name="archived" value="1" defaultChecked={!!f.archived} />
-          Archived
-        </label>
-        <button
-          type="submit"
-          className="mono-label bg-ink text-paper hover:bg-accent hover:text-ink cursor-pointer px-4 py-3 text-[13px]"
+          <button type="submit" className={secondaryBtn}>
+            Search
+          </button>
+        </form>
+      </div>
+
+      {rows.length ? (
+        <ul
+          aria-label="Messages"
+          className={`${cardClass} divide-ink/10 m-0 list-none divide-y p-0`}
         >
-          Filter
-        </button>
-      </form>
-
-      <section aria-label="Messages" className="flex flex-col gap-4">
-        <p className="mono-label m-0 text-[12px]">
-          {total} {total === 1 ? "message" : "messages"}
-        </p>
-        {rows.length ? (
-          <ul className="m-0 list-none p-0">
-            {rows.map((m) => (
-              <li key={m.id} className="border-ink/20 border-t">
-                <Link
-                  href={`/admin/inbox/${m.id}`}
-                  className="hover:bg-ink/5 grid grid-cols-1 gap-1 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-6"
-                >
-                  <span className={m.read ? "" : "font-semibold"}>
-                    {m.read ? "" : <span className="sr-only">Unread: </span>}
-                    {m.name} <span className="opacity-70">· {m.email}</span>
+          {rows.map((m) => (
+            <li key={m.id}>
+              <Link href={`/admin/inbox/${m.id}`} className={rowLink}>
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 rounded-full ${m.read ? "" : "bg-accent"}`}
+                />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center justify-between gap-x-4">
+                    <span className={m.read ? "" : "font-semibold"}>
+                      {!m.read && <span className="sr-only">Unread: </span>}
+                      {m.name}
+                    </span>
+                    <span className="text-ink/70 text-[14px]">{formatDate(m.createdAt)}</span>
                   </span>
-                  <span className="mono-label text-[12px]">
-                    {m.status} · {formatDate(m.createdAt)}
-                  </span>
-                  <span className="truncate opacity-80 md:col-span-2">{m.preview}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="m-0">No messages match.</p>
-        )}
-        {pages > 1 && (
-          <nav aria-label="Pages" className="flex items-center gap-6">
-            {f.page > 1 && (
-              <Link href={pageHref(f, f.page - 1)} className={link}>
-                ← Newer
+                  <span className="text-ink/70 truncate text-[15px]">{m.preview}</span>
+                </span>
+                {m.status !== "new" && <Badge>{statusLabel(m.status)}</Badge>}
               </Link>
-            )}
-            <span className="mono-label text-[12px]">
-              Page {f.page} of {pages}
-            </span>
-            {f.page < pages && (
-              <Link href={pageHref(f, f.page + 1)} className={link}>
-                Older →
-              </Link>
-            )}
-          </nav>
-        )}
-      </section>
-
-      <InboxSettingsForm initial={settings} csrf={csrfToken(s)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty>
+          {f.q || f.status || f.unread || f.archived
+            ? "No messages here."
+            : "No messages yet. They appear here when someone uses your contact form."}
+        </Empty>
+      )}
+      <Pager
+        page={f.page}
+        pages={Math.ceil(total / PAGE_SIZE)}
+        href={(page) => inboxHref({ ...f, page })}
+      />
+      <details className={cardClass}>
+        <summary className="cursor-pointer px-5 py-4 font-medium">Message settings</summary>
+        <InboxSettingsForm initial={settings} csrf={csrfToken(s)} />
+      </details>
     </div>
   );
 }

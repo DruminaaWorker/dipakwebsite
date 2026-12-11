@@ -83,12 +83,36 @@ export const CONTENT_GROUPS: [string, SectionKey[]][] = [
   ["About", ["about.mission", "about.vision", "about.journey_marquee", "about.journey", "about.beliefs", "about.interests", "about.gallery"]],
   ["Experience", ["experience.chapters", "experience.timeline", "experience.education", "experience.toolkit"]],
   ["Résumé", ["resume.experience", "resume.skills", "resume.security", "resume.languages"]],
-  ["Services", ["services.services"]],
+  ["Contact", ["services.services"]],
 ];
 export const SETTINGS_SECTIONS: SectionKey[] = ["site.settings", "site.primary_nav", "site.menu_nav", "seo.pages"];
 
-export const sectionTitle = (k: SectionKey) => {
-  const s = k.split(".")[1].replace(/_/g, " ");
-  return `${k.split(".")[0]} · ${s}`;
+const TITLES: Record<SectionKey, string> = {
+  "home.sections": "Home page layout",
+  "solutions.items": "Strategic solutions",
+  "services.capabilities": "Capabilities",
+  "services.capabilities_marquee": "Capabilities scrolling text",
+  "about.preview": "About preview on the home page",
+  "about.mission": "Mission",
+  "about.vision": "Vision",
+  "about.journey_marquee": "Journey scrolling text",
+  "about.journey": "Journey",
+  "about.beliefs": "Beliefs",
+  "about.interests": "Interests",
+  "about.gallery": "Gallery captions",
+  "experience.chapters": "Experience chapters",
+  "experience.timeline": "Timeline",
+  "experience.education": "Education",
+  "experience.toolkit": "Toolkit",
+  "resume.experience": "Résumé: experience",
+  "resume.skills": "Résumé: skills",
+  "resume.security": "Résumé: security",
+  "resume.languages": "Résumé: languages",
+  "services.services": "Services list on the contact page",
+  "site.settings": "Name and contact links",
+  "site.primary_nav": "Header menu",
+  "site.menu_nav": "Full-screen menu",
+  "seo.pages": "Google titles and descriptions",
 };
+export const sectionTitle = (k: SectionKey) => TITLES[k];
 export type SectionValue<K extends SectionKey> = (typeof SECTIONS)[K]["fallback"];

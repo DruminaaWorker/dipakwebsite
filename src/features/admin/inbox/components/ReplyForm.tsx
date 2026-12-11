@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
-import { FormField, fieldProps, inputClass } from "@/features/admin/shared/ui";
+import {
+  FormField,
+  cardClass,
+  fieldProps,
+  inputClass,
+  primaryBtn,
+} from "@/features/admin/shared/ui";
 import type { ActionResult } from "../schema";
 import { replyAction } from "../server/actions";
 
@@ -22,7 +28,7 @@ export default function ReplyForm({ id, to, csrf }: { id: string; to: string; cs
   }, [state, router]);
 
   return (
-    <form ref={form} action={action} className="border-ink/20 flex flex-col gap-4 border-t pt-8">
+    <form ref={form} action={action} className={`${cardClass} flex flex-col gap-4 p-5`}>
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="id" value={id} />
       <FormField label={`Reply to ${to}`} name="body" hint={HINT} error={error}>
@@ -35,16 +41,10 @@ export default function ReplyForm({ id, to, csrf }: { id: string; to: string; cs
         />
       </FormField>
       <span className="flex items-center gap-5">
-        <button
-          type="submit"
-          disabled={pending}
-          className="mono-label bg-ink text-paper hover:bg-accent hover:text-ink w-max cursor-pointer px-4 py-3 text-[13px] disabled:opacity-40"
-        >
+        <button type="submit" disabled={pending} className={primaryBtn}>
           {pending ? "Sending…" : "Send reply"}
         </button>
-        <span aria-live="polite" className="mono-label text-[12px]">
-          {state?.ok && "Sent."}
-        </span>
+        <span aria-live="polite">{state?.ok && "Sent."}</span>
       </span>
     </form>
   );

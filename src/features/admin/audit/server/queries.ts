@@ -13,8 +13,8 @@ export type AuditRow = {
   entityId: string | null;
   ip: string | null;
   createdAt: Date;
-  before: unknown;
-  after: unknown;
+  /** Project name, when the entry holds a project snapshot. */
+  name: string | null;
 };
 
 type Raw = Omit<AuditRow, "entityId" | "createdAt"> & { entity_id: string | null; created_at: Date };
@@ -25,13 +25,13 @@ const toRow = (r: Raw): AuditRow => ({
   entityId: r.entity_id,
   ip: r.ip,
   createdAt: r.created_at,
-  before: r.before,
-  after: r.after,
+  name: r.name,
 });
 
 export async function listAudit(page: number, limit = AUDIT_PAGE) {
   const rows = await db()<(Raw & { total: number })[]>`
-    select id::text, action, entity, entity_id, host(ip) as ip, created_at, before, after,
+    select id::text, action, entity, entity_id, host(ip) as ip, created_at,
+           coalesce(after->'data'->>'name', before->'data'->>'name') as name,
            count(*) over ()::int as total
     from audit_log order by created_at desc, id desc
     limit ${limit} offset ${(page - 1) * limit}`;
@@ -42,12 +42,11 @@ const VERSIONED = ["project.create", "project.update", "project.duplicate", "pro
 
 /** Saved versions of one project or content section, newest first. */
 export async function listRevisions(entity: "project" | "content", entityId: string) {
-  const rows = await db()<Raw[]>`
-    select id::text, action, entity, entity_id, host(ip) as ip, created_at, before, after
+  return db()<{ id: string; action: string; createdAt: Date; hasBefore: boolean }[]>`
+    select id::text, action, created_at as "createdAt", before is not null as "hasBefore"
     from audit_log
     where entity = ${entity} and entity_id = ${entityId} and action = any(${VERSIONED})
     order by created_at desc, id desc limit 20`;
-  return rows.map(toRow);
 }
 
 export type TrashItem = { kind: "project" | "media" | "message"; id: string; label: string; deletedAt: Date; src?: string };

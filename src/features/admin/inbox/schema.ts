@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const STATUSES = ["new", "replied", "client", "spam"] as const;
 export type Status = (typeof STATUSES)[number];
+export const statusLabel = (s: Status) => s[0].toUpperCase() + s.slice(1);
 
 export const RETENTION_DAYS = ["30", "90", "180", "365"] as const;
 /** Deleted messages stay in the trash this long, then are removed for good. */

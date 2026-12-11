@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { inputClass } from "@/features/admin/shared/ui";
+import { inputClass, secondaryBtn } from "@/features/admin/shared/ui";
 import { RETENTION_DAYS, type ActionResult, type InboxSettings } from "../schema";
 import { saveInboxSettingsAction } from "../server/actions";
 
@@ -17,10 +17,9 @@ export default function InboxSettingsForm({
     null,
   );
   return (
-    <form action={action} className="border-ink/20 flex max-w-[640px] flex-col gap-5 border-t pt-8">
-      <h2 className="font-display m-0 text-[28px] font-semibold tracking-[-.02em]">Settings</h2>
+    <form action={action} className="border-ink/10 flex max-w-[640px] flex-col gap-5 border-t p-5">
       <input type="hidden" name="csrf" value={csrf} />
-      <label className="mono-label flex flex-col gap-2 text-[12px]">
+      <label className="flex flex-col gap-1.5 text-[15px] font-medium">
         Keep messages for
         <select
           name="retentionDays"
@@ -35,24 +34,18 @@ export default function InboxSettingsForm({
           ))}
         </select>
       </label>
-      <p className="m-0 text-[14px] opacity-70">
+      <p className="text-ink/70 m-0 text-[14px]">
         Older messages are deleted for good, along with your replies to them.
       </p>
-      <label className="mono-label flex items-center gap-2 text-[12px]">
+      <label className="flex items-center gap-2">
         <input type="checkbox" name="alertEmail" defaultChecked={initial.alertEmail} />
         Email me when a new message arrives
       </label>
       <span className="flex items-center gap-5">
-        <button
-          type="submit"
-          disabled={pending}
-          className="mono-label bg-ink text-paper hover:bg-accent hover:text-ink w-max cursor-pointer px-4 py-3 text-[13px] disabled:opacity-40"
-        >
-          Save settings
+        <button type="submit" disabled={pending} className={secondaryBtn}>
+          {pending ? "Saving…" : "Save settings"}
         </button>
-        <span aria-live="polite" className="mono-label text-[12px]">
-          {state && (state.ok ? "Saved." : state.error)}
-        </span>
+        <span aria-live="polite">{state && (state.ok ? "Saved." : state.error)}</span>
       </span>
     </form>
   );

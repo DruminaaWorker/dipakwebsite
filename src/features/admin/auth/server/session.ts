@@ -1,5 +1,6 @@
 import "server-only";
 import { isIP } from "node:net";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db/client";
@@ -37,8 +38,8 @@ export async function createSession(adminId: string, mfaPassed: boolean) {
   });
 }
 
-/** The live session for this request, or null. Enforces absolute and idle expiry. */
-export async function readSession(): Promise<Session | null> {
+/** The live session for this request, or null. Enforces absolute and idle expiry. One query per page render. */
+export const readSession = cache(async (): Promise<Session | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const [s] = await db()<
@@ -52,7 +53,7 @@ export async function readSession(): Promise<Session | null> {
   if (Date.now() - s.last_seen_at.getTime() > TOUCH_MS)
     await db()`update sessions set last_seen_at = now() where id = ${s.id}`;
   return { id: s.id, adminId: s.admin_id, mfaPassed: s.mfa_passed, token };
-}
+});
 
 /** Deletes this request's session row and cookie. */
 export async function destroySession(id?: string) {

@@ -3,9 +3,16 @@ import postgres from "postgres";
 
 const url = process.env.DATABASE_URL;
 
-// Supabase transaction pooler: no prepared statements; one connection per serverless instance.
+// Supabase transaction pooler: no prepared statements; up to 3 connections, so a page's queries run side by side.
+// No pipelining either: the pooler hangs when parallel queries share the connection.
 const sql = url
-  ? postgres(url, { prepare: false, max: 1, idle_timeout: 20, connect_timeout: 5 })
+  ? postgres(url, {
+      prepare: false,
+      max: 3,
+      max_pipeline: 1,
+      idle_timeout: 120, // reconnecting costs most of a second
+      connect_timeout: 5,
+    })
   : null;
 
 // After a network failure, skip the DB for a while so each render doesn't wait out the timeout again.

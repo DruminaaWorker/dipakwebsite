@@ -1,5 +1,7 @@
 import Image from "next/image";
+import { after } from "next/server";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
+import { Empty, PageHeader, cardClass } from "@/features/admin/shared/ui";
 import { TRASH_DAYS, listTrash } from "../server/queries";
 import { purgeTrash } from "../server/restore";
 import RestoreButton from "./RestoreButton";
@@ -8,54 +10,57 @@ const KIND = { project: "Project", media: "Image", message: "Message" };
 const DAY = 86_400_000;
 
 export default async function TrashPage() {
-  const s = await requireAdmin();
-  await purgeTrash().catch((e) =>
-    console.error("trash purge failed", { error: e instanceof Error ? e.name : "unknown" }),
+  const csrf = csrfToken(await requireAdmin());
+  // Expired items are removed once the page has been sent, so nobody waits for it.
+  after(() =>
+    purgeTrash().catch((e) =>
+      console.error("trash purge failed", { error: e instanceof Error ? e.name : "unknown" }),
+    ),
   );
-  const items = await listTrash();
-  const csrf = csrfToken(s);
+  const items = (await listTrash())
+    .map((it) => ({
+      ...it,
+      left: TRASH_DAYS - Math.floor((Date.now() - it.deletedAt.getTime()) / DAY),
+    }))
+    .filter((it) => it.left > 0);
   return (
-    <div className="flex max-w-[1000px] flex-col gap-8">
-      <h1 className="headline text-[clamp(40px,5vw,72px)] uppercase">Trash</h1>
-      <p className="m-0 opacity-80">
-        Deleted items stay here for {TRASH_DAYS} days, then they are removed for good.
-      </p>
+    <div className="flex flex-col gap-7">
+      <PageHeader
+        title="Trash"
+        note={`Deleted items stay here for ${TRASH_DAYS} days, then they are removed for good.`}
+      />
       {items.length ? (
-        <ul className="m-0 list-none p-0">
-          {items.map((it) => {
-            const left = Math.max(0, TRASH_DAYS - Math.floor((Date.now() - it.deletedAt.getTime()) / DAY));
-            return (
-              <li
-                key={`${it.kind}:${it.id}`}
-                className="border-ink/20 flex flex-wrap items-center justify-between gap-4 border-t py-3"
-              >
-                <span className="flex items-center gap-4">
-                  {it.src && (
-                    <span className="bg-ink relative size-12 shrink-0 overflow-hidden">
-                      <Image src={it.src} alt="" fill sizes="48px" className="object-cover" />
-                    </span>
-                  )}
-                  <span>
-                    <span className="mono-label text-[12px] opacity-70">{KIND[it.kind]} · </span>
-                    {it.label}
-                    <span className="mono-label block text-[12px] opacity-70">
-                      {left} {left === 1 ? "day" : "days"} left
-                    </span>
+        <ul className={`${cardClass} divide-ink/10 m-0 list-none divide-y p-0`}>
+          {items.map((it) => (
+            <li
+              key={`${it.kind}:${it.id}`}
+              className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5"
+            >
+              <span className="flex min-w-0 items-center gap-4">
+                {it.src && (
+                  <span className="bg-ink/10 relative size-12 shrink-0 overflow-hidden">
+                    <Image src={it.src} alt="" fill sizes="48px" className="object-cover" />
+                  </span>
+                )}
+                <span className="min-w-0 break-words">
+                  <span className="font-medium">{it.label}</span>
+                  <span className="text-ink/70 block text-[15px]">
+                    {KIND[it.kind]} · {it.left} {it.left === 1 ? "day" : "days"} left
                   </span>
                 </span>
-                <RestoreButton
-                  kind="trash"
-                  fields={{ kind: it.kind, id: it.id }}
-                  label="Restore"
-                  confirmText={`Restore this ${KIND[it.kind].toLowerCase()}?`}
-                  csrf={csrf}
-                />
-              </li>
-            );
-          })}
+              </span>
+              <RestoreButton
+                kind="trash"
+                fields={{ kind: it.kind, id: it.id }}
+                label="Restore"
+                confirmText={`Restore this ${KIND[it.kind].toLowerCase()}?`}
+                csrf={csrf}
+              />
+            </li>
+          ))}
         </ul>
       ) : (
-        <p className="m-0">The trash is empty.</p>
+        <Empty>The trash is empty.</Empty>
       )}
     </div>
   );

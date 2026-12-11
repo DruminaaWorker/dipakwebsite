@@ -28,6 +28,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { loader: "custom", loaderFile: "./src/lib/cloudinary-loader.ts" },
+  // On Windows, Next hands Turbopack loaderFile with backslashes and it silently isn't applied.
+  turbopack: {
+    resolveAlias: { "next/dist/shared/lib/image-loader": "./src/lib/cloudinary-loader.ts" },
+  },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [

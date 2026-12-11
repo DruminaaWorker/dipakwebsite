@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { quietBtn } from "@/features/admin/shared/ui";
 import { restoreRevisionAction, restoreTrashAction } from "../server/actions";
 
 const FAILED = { ok: false as const, error: "Something went wrong. Nothing was changed." };
@@ -39,11 +40,11 @@ export default function RestoreButton({
             if (r.ok) router.refresh();
           });
         }}
-        className="mono-label hover:text-accent cursor-pointer text-[12px] disabled:opacity-40"
+        className={quietBtn}
       >
-        {label}
+        {pending ? "Restoring…" : label}
       </button>
-      <span role="status" className="mono-label text-[12px]">
+      <span role="status" className="text-[15px]">
         {status}
       </span>
     </span>

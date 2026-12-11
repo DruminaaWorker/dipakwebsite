@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { Badge, Empty, cardClass, dangerBtn, quietBtn } from "@/features/admin/shared/ui";
 import type { ProjectRow } from "../schema";
 import {
   deleteProjectAction,
   duplicateProjectAction,
   reorderProjectsAction,
 } from "../server/actions";
-
-const btn = "mono-label hover:text-accent cursor-pointer text-[12px] disabled:opacity-40";
 
 function move<T>(list: T[], from: number, to: number) {
   const next = [...list];
@@ -37,14 +36,14 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
     });
   };
 
-  if (!order.length) return <p className="m-0">No projects yet.</p>;
+  if (!order.length) return <Empty>No projects yet. Click “New project” to add one.</Empty>;
 
   return (
-    <>
-      <p aria-live="polite" className="mono-label m-0 min-h-[1.5em]">
+    <div className="flex flex-col gap-2">
+      <p aria-live="polite" className="text-ink/70 m-0 min-h-[1.5em] text-[15px]">
         {saving ? "Saving order…" : status}
       </p>
-      <ol className="border-ink/20 m-0 list-none border-b p-0">
+      <ol className={`${cardClass} divide-ink/10 m-0 list-none divide-y p-0`}>
         {order.map((r, i) => (
           <li
             key={r.id}
@@ -60,12 +59,12 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
               setDragging(null);
               if (order.some((x, j) => x.id !== saved[j].id)) save(order);
             }}
-            className={`border-ink/20 grid cursor-grab grid-cols-1 items-center gap-3 border-t py-4 md:grid-cols-[auto_minmax(0,1fr)_auto] ${dragging === i ? "opacity-50" : ""}`}
+            className={`grid cursor-grab grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] ${dragging === i ? "opacity-50" : ""}`}
           >
-            <span className="flex gap-1">
+            <span className="flex">
               <button
                 type="button"
-                className={btn}
+                className={quietBtn}
                 disabled={i === 0 || saving}
                 onClick={() => save(move(order, i, i - 1))}
                 aria-label={`Move ${r.name} up`}
@@ -74,7 +73,7 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
               </button>
               <button
                 type="button"
-                className={btn}
+                className={quietBtn}
                 disabled={i === order.length - 1 || saving}
                 onClick={() => save(move(order, i, i + 1))}
                 aria-label={`Move ${r.name} down`}
@@ -82,32 +81,36 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
                 ↓
               </button>
             </span>
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="font-display text-[20px] font-semibold tracking-[-.02em]">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <Link
+                href={`/admin/projects/${r.id}`}
+                className="hover:text-ink text-[17px] font-medium hover:underline"
+              >
                 {r.name}
-              </span>
-              <span className="mono-label text-[12px] opacity-70">
-                /work/{r.slug} · {r.year} · {r.status === "published" ? "Published" : "Draft"}
-                {r.featured ? " · Featured" : ""}
-              </span>
+              </Link>
+              <span className="text-ink/70 text-[15px]">{r.year}</span>
+              <Badge tone={r.status === "published" ? "good" : "plain"}>
+                {r.status === "published" ? "Published" : "Draft"}
+              </Badge>
+              {r.featured && <Badge tone="strong">On home page</Badge>}
             </span>
-            <span className="flex flex-wrap items-center gap-4">
-              <Link href={`/admin/projects/${r.id}`} className={btn}>
+            <span className="col-start-2 -ml-2.5 flex flex-wrap items-center lg:col-start-3 lg:ml-0">
+              <Link href={`/admin/projects/${r.id}`} className={quietBtn}>
                 Edit
               </Link>
               <a
                 href={`/api/admin/preview?slug=${r.slug}`}
                 target="_blank"
                 rel="noopener"
-                className={btn}
+                className={quietBtn}
               >
-                Preview
+                View
               </a>
               <form action={duplicateProjectAction}>
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="id" value={r.id} />
-                <button type="submit" className={btn}>
-                  Duplicate
+                <button type="submit" className={quietBtn}>
+                  Copy
                 </button>
               </form>
               <form
@@ -123,7 +126,7 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
               >
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="id" value={r.id} />
-                <button type="submit" className={btn}>
+                <button type="submit" className={dangerBtn}>
                   Delete
                 </button>
               </form>
@@ -131,6 +134,6 @@ export default function ProjectList({ rows, csrf }: { rows: ProjectRow[]; csrf: 
           </li>
         ))}
       </ol>
-    </>
+    </div>
   );
 }
