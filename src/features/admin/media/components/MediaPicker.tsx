@@ -1,12 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
-import { dangerBtn, quietBtn, secondaryBtn } from "@/features/admin/shared/ui";
+import { useRef, useState } from "react";
+import { quietBtn, secondaryBtn, useFeedback } from "@/features/admin/shared/ui";
 import { withCsrf, type ActionResult, type MediaOption } from "../schema";
-import { assignSlotAction } from "../server/actions";
-import UploadButton from "./UploadButton";
+import { assignSlotAction, listMediaAction } from "../server/actions";
+import { uploadImage } from "../upload";
 
 const FAILED: ActionResult = { ok: false, error: "Something went wrong. Nothing was saved." };
 
@@ -14,8 +13,8 @@ const FAILED: ActionResult = { ok: false, error: "Something went wrong. Nothing 
 export default function MediaPicker({
   slot,
   label,
-  options,
-  current,
+  options: initialOptions,
+  current: initialCurrent,
   csrf,
 }: {
   slot: string;
@@ -24,32 +23,44 @@ export default function MediaPicker({
   current?: string;
   csrf: string;
 }) {
-  const router = useRouter();
+  const { toast } = useFeedback();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState("");
-  const [pending, start] = useTransition();
+  // Kept here, not refreshed from the server: the answer to each action is enough.
+  const [options, setOptions] = useState(initialOptions);
+  const [current, setCurrent] = useState(initialCurrent);
+  const [busy, setBusy] = useState(false);
   const cur = options.find((o) => o.id === current);
 
-  const assign = (mediaId: string) =>
-    start(async () => {
-      const r = await assignSlotAction(withCsrf(csrf, { slot, mediaId })).catch(() => FAILED);
-      setStatus(r.ok ? (mediaId ? "Saved." : "Removed.") : r.error);
-      if (r.ok) {
-        dialog.current?.close();
-        router.refresh();
-      }
-    });
+  const assign = async (mediaId: string) => {
+    setBusy(true);
+    const r = await assignSlotAction(withCsrf(csrf, { slot, mediaId })).catch(() => FAILED);
+    setBusy(false);
+    if (!r.ok) return toast({ text: r.error, error: true });
+    setCurrent(mediaId || undefined);
+    dialog.current?.close();
+    toast({ text: mediaId ? `${label}: image set` : `${label}: image removed` });
+  };
+
+  const upload = async (file: File) => {
+    setBusy(true);
+    const r = await uploadImage(csrf, file);
+    const list = r.ok ? await listMediaAction(withCsrf(csrf)).catch(() => null) : null;
+    setBusy(false);
+    if (!r.ok) return toast({ text: `${file.name}: ${r.error}`, error: true });
+    if (list) setOptions(list.items.map(({ id, src, alt }) => ({ id, src, alt })));
+    await assign(r.id);
+  };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-      <div className="bg-ink/10 relative size-14 shrink-0 overflow-hidden">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div className="bg-ink/10 relative size-14 shrink-0 overflow-hidden rounded-md">
         {cur && <Image src={cur.src} alt="" fill sizes="64px" className="object-cover" />}
       </div>
-      <span className="min-w-[160px] flex-1">{label}</span>
+      <span className="min-w-[120px] flex-1 text-[13px]">{label}</span>
       <button
         type="button"
-        disabled={pending}
+        disabled={busy}
         onClick={() => {
           setOpen(true);
           dialog.current?.showModal();
@@ -59,21 +70,36 @@ export default function MediaPicker({
         {cur ? "Change" : "Choose"}
       </button>
       {cur && (
-        <button type="button" disabled={pending} onClick={() => assign("")} className={dangerBtn}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => assign("")}
+          className={`${quietBtn} text-danger!`}
+        >
           Remove
         </button>
       )}
-      <span aria-live="polite" className="text-[15px]">
-        {status}
-      </span>
       <dialog
         ref={dialog}
         aria-label={`Choose an image: ${label}`}
         onClose={() => setOpen(false)}
-        className="bg-paper text-ink m-auto w-[min(900px,92vw)] p-6 backdrop:bg-[rgba(17,17,17,.8)]"
+        className="border-line-strong bg-surface text-ink m-auto w-[min(900px,92vw)] rounded-[14px] border p-6 backdrop:bg-black/70"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <UploadButton csrf={csrf} onDone={assign} />
+          <label className={`${secondaryBtn} has-disabled:opacity-60`}>
+            {busy ? "Uploading…" : "Upload new image"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              disabled={busy}
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) upload(f);
+              }}
+            />
+          </label>
           <button type="button" onClick={() => dialog.current?.close()} className={quietBtn}>
             Close
           </button>
@@ -85,11 +111,11 @@ export default function MediaPicker({
               <li key={o.id}>
                 <button
                   type="button"
-                  disabled={pending}
+                  disabled={busy}
                   onClick={() => assign(o.id)}
                   aria-label={`Use ${o.alt || "image without alt text"}`}
                   aria-pressed={o.id === current}
-                  className="bg-ink aria-pressed:outline-accent relative block aspect-square w-full cursor-pointer overflow-hidden aria-pressed:outline-3"
+                  className="bg-ink/10 aria-pressed:outline-accent relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md aria-pressed:outline-3"
                 >
                   <Image src={o.src} alt="" fill sizes="160px" className="object-cover" />
                 </button>

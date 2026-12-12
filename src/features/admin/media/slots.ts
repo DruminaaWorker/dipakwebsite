@@ -28,12 +28,20 @@ export const objectPosition = (x: number, y: number) => `${x}% ${y}%`;
 export const ogImageUrl = (src: string) =>
   src.replace("/image/upload/", "/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/");
 
+const PROJECT_LABEL: Record<ProjectImageName, string> = {
+  hero: "Cover",
+  "shot-1": "Screenshot 1",
+  "shot-2": "Screenshot 2",
+  og: "Link preview",
+};
+
 /** Human label for "Used in" lists. */
 export function slotLabel(slot: string, projectNames: Map<string, string>) {
   const p = parseProjectSlot(slot);
-  if (p) return `${projectNames.get(p.projectId) ?? "Deleted project"} · ${p.name}`;
-  if (slot === "portrait") return "Portrait";
+  if (p)
+    return `${PROJECT_LABEL[p.name]} of “${projectNames.get(p.projectId) ?? "a deleted project"}”`;
+  if (slot === "portrait") return "Your photo";
   const [kind, n] = slot.split(":");
-  if (kind === "og") return `Share image · ${n}`;
-  return `${kind === "gallery" ? "Gallery" : "Chapter"} ${n}`;
+  if (kind === "og") return `Link preview · ${n[0].toUpperCase()}${n.slice(1)} page`;
+  return `${kind === "gallery" ? "About gallery" : "Experience chapter"} ${n}`;
 }

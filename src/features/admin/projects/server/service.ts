@@ -115,7 +115,7 @@ export async function updateProject(
 
 /** Copies a project as an unfeatured draft at the end of the list. */
 export async function duplicateProject(actor: Actor, id: string): Promise<SaveResult> {
-  return db().begin(async (tx): Promise<SaveResult> => {
+  const result = await db().begin(async (tx): Promise<SaveResult> => {
     const [src] = await tx<Stored[]>`
       select id, slug, status, featured, data, updated_at from projects
       where id = ${id} and deleted_at is null`;
@@ -144,6 +144,8 @@ export async function duplicateProject(actor: Actor, id: string): Promise<SaveRe
     );
     return { ok: true, id: row.id };
   });
+  if (result.ok) revalidateTag("projects");
+  return result;
 }
 
 /** Soft delete: the row stays (restorable from the trash) but leaves the site immediately. */
@@ -169,6 +171,30 @@ export async function deleteProject(actor: Actor, id: string) {
   });
   if (deleted) revalidateTag("projects");
   return deleted;
+}
+
+export async function setFeatured(actor: Actor, id: string, featured: boolean) {
+  const ok = await db().begin(async (tx) => {
+    const [row] = await tx<Stored[]>`
+      update projects set featured = ${featured}
+      where id = ${id} and deleted_at is null
+      returning id, slug, status, featured, data, updated_at`;
+    if (!row) return false;
+    await record(
+      {
+        ...actor,
+        actorId: actor.adminId,
+        action: featured ? "project.feature" : "project.unfeature",
+        entity: "project",
+        entityId: id,
+        after: snapshot(row),
+      },
+      tx,
+    );
+    return true;
+  });
+  if (ok) revalidateTag("projects");
+  return ok;
 }
 
 /** `ids` must be exactly the live projects, in their new order. */

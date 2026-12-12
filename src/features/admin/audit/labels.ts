@@ -5,6 +5,9 @@ const LABELS: Record<string, string> = {
   "auth.logout_all": "Logged out on all devices",
   "auth.password_failed": "Wrong password",
   "auth.code_failed": "Wrong login code",
+  "auth.password_reset": "Password reset from the terminal",
+  "auth.totp_reset": "Authenticator app set up again",
+  "auth.backup_codes": "New backup codes made",
   "content.save": "Website text saved",
   "data.export": "Backup downloaded",
   "media.assign": "Image placed on the site",
@@ -22,6 +25,8 @@ const LABELS: Record<string, string> = {
   "message.reply": "Reply sent",
   "project.create": "Project created",
   "project.update": "Project saved",
+  "project.feature": "Project featured",
+  "project.unfeature": "Project no longer featured",
   "project.duplicate": "Project duplicated",
   "project.delete": "Project deleted",
   "project.restore": "Older version restored",
@@ -29,7 +34,11 @@ const LABELS: Record<string, string> = {
   "resume.upload": "Résumé PDF uploaded",
   "resume.delete": "Résumé PDF removed",
   "settings.inbox": "Message settings saved",
+  "trash.delete": "Deleted for good from the Trash",
+  "trash.empty": "Trash emptied",
 };
+
+export const ACTIONS = Object.keys(LABELS);
 
 /** Plain words for an audit action; unknown ones fall back to their own name. */
 export const actionLabel = (action: string) => {

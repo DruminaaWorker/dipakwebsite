@@ -16,7 +16,7 @@ const intro =
 
 export const generateMetadata = () => pageMetadata("about");
 
-const pad = "px-[4vw] pt-[16vh] pb-[14vh]";
+const pad = "px-[max(20px,4vw)] section-y";
 const ruled = "flex flex-col gap-3.5 border-t border-current/20 pt-[3vh]";
 
 export default async function AboutPage() {
@@ -37,13 +37,13 @@ export default async function AboutPage() {
     <main>
       <section
         data-sec="About"
-        className="bg-ink text-paper grid min-h-[96vh] grid-cols-1 items-end gap-[4vw] px-[4vw] pt-[20vh] pb-[6vh] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+        className="bg-ink text-paper grid min-h-[96vh] grid-cols-1 items-end gap-[max(28px,4vw)] px-[max(20px,4vw)] pt-[20vh] pb-[6vh] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
       >
         <div className="flex min-w-0 flex-col gap-[5vh]">
           <span data-scr className="mono-label text-muted">
             (About) Ahmedabad, India
           </span>
-          <h1 className="headline text-[min(12vw,200px)] leading-[.82] uppercase">
+          <h1 className="headline text-[min(12vw,200px)] leading-[.82] uppercase max-md:text-[22vw]">
             <Frag>Dipak</Frag>
             <Frag delay={150} className="text-accent">
               Lonkar
@@ -66,7 +66,7 @@ export default async function AboutPage() {
         />
       </section>
 
-      <section data-sec="Journey" className="bg-paper text-ink overflow-hidden pt-[16vh] pb-[14vh]">
+      <section data-sec="Journey" className="bg-paper text-ink section-y overflow-hidden">
         <div
           aria-hidden="true"
           data-hmove="-1"
@@ -74,9 +74,9 @@ export default async function AboutPage() {
         >
           {journeyMarquee}
         </div>
-        <div className="px-[4vw] pt-[12vh]">
+        <div className="px-[max(20px,4vw)] pt-[12vh]">
           <SectionHeader title="Journey" label="(01) How I got here" />
-          <div className="grid grid-cols-1 gap-[3vw] md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-[max(28px,3vw)] md:grid-cols-3">
             {journey.map((j) => (
               <div key={j.year} data-fade className={ruled}>
                 <span className="headline text-[clamp(36px,3.6vw,60px)]">{j.year}</span>
@@ -94,9 +94,9 @@ export default async function AboutPage() {
 
       <section
         data-sec="Vision"
-        className={`bg-paper text-ink flex min-h-[110vh] flex-col justify-center gap-[6vh] ${pad}`}
+        className={`bg-paper text-ink flex min-h-[110vh] flex-col justify-center gap-[6vh] max-md:min-h-0 ${pad}`}
       >
-        <div className="border-ink/20 grid grid-cols-1 gap-[4vw] border-t pt-[3vh] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="border-ink/20 grid grid-cols-1 gap-[max(28px,4vw)] border-t pt-[3vh] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <span className="mono-label">(03) Vision</span>
           <p
             data-fade
@@ -119,7 +119,7 @@ export default async function AboutPage() {
 
       <section data-sec="Interests" className={`bg-paper text-ink ${pad}`}>
         <SectionHeader title="Interests" label="(05) Off the clock" />
-        <div className="grid grid-cols-1 gap-[3vw] md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-[max(28px,3vw)] md:grid-cols-3">
           {interests.map((x, i) => (
             <div key={x.title} data-fade className={ruled}>
               <span className="mono-label">{pad2(i + 1)}</span>

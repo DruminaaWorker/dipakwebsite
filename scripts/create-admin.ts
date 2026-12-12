@@ -1,46 +1,19 @@
 // One-time creation of the single admin. Refuses if one exists. There is no web route for this.
 // Run (needs ADMIN_EMAIL, ADMIN_ENCRYPTION_KEY, DATABASE_URL_DIRECT in .env.local):
 //   PowerShell: $env:NODE_OPTIONS="--conditions=react-server"; npx tsx --env-file=.env.local scripts/create-admin.ts
-import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { hash } from "@node-rs/argon2";
 import postgres from "postgres";
 import { renderUnicodeCompact } from "uqr";
 import { LoginSchema, NewPasswordSchema } from "@/features/admin/auth/schema";
-import { ARGON2, encrypt, hashBackupCode } from "@/features/admin/auth/server/crypto";
 import {
-  base32Encode,
-  newTotpSecret,
-  otpauthUri,
-  verifyTotp,
-} from "@/features/admin/auth/server/totp";
-
-/** Reads a line from the terminal without echoing it. */
-function askHidden(question: string) {
-  const stdin = process.stdin;
-  if (!stdin.isTTY) throw new Error("Run this in an interactive terminal.");
-  process.stdout.write(question);
-  return new Promise<string>((resolve, reject) => {
-    let s = "";
-    const done = () => {
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdin.off("data", onData);
-      process.stdout.write("\n");
-    };
-    const onData = (chunk: string) => {
-      for (const c of chunk) {
-        if (c === "\r" || c === "\n") return (done(), resolve(s));
-        if (c === "\u0003") return (done(), reject(new Error("Cancelled.")));
-        s = c === "\u007f" || c === "\b" ? s.slice(0, -1) : s + c;
-      }
-    };
-    stdin.setRawMode(true);
-    stdin.setEncoding("utf8");
-    stdin.resume();
-    stdin.on("data", onData);
-  });
-}
+  ARGON2,
+  encrypt,
+  hashBackupCode,
+  newBackupCodes,
+} from "@/features/admin/auth/server/crypto";
+import { newTotpSecret, otpauthUri, verifyTotp } from "@/features/admin/auth/server/totp";
+import { askHidden } from "./ask-hidden";
 
 async function ask(question: string) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -81,9 +54,7 @@ async function main() {
     const step = verifyTotp(secret, await ask("Enter the 6-digit code it shows: "), 0);
     if (step === null) throw new Error("That code didn't match. Nothing was saved; run again.");
 
-    const codes = Array.from({ length: 10 }, () =>
-      base32Encode(randomBytes(10)).match(/.{4}/g)!.join("-"),
-    );
+    const codes = newBackupCodes();
     await sql.begin(async (tx) => {
       const [admin] = await tx<{ id: string }[]>`
         insert into admin_user (email, password_hash, totp_secret_enc, totp_last_step, backup_codes)

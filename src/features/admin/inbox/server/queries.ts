@@ -1,6 +1,14 @@
 import "server-only";
 import { db } from "@/lib/db/client";
-import { PAGE_SIZE, likePattern, type Filters, type Message, type MessageSummary, type Status } from "../schema";
+import {
+  PAGE_SIZE,
+  likePattern,
+  type Filters,
+  type Message,
+  type MessageSummary,
+  type Status,
+  type View,
+} from "../schema";
 
 type Row = {
   id: string;
@@ -10,19 +18,40 @@ type Row = {
   preview: string;
   read: boolean;
   created_at: Date;
+  project_type: string;
   total: number;
 };
+
+type Sql = ReturnType<typeof db>;
+
+/** Which messages a chip shows; deleted ones never. */
+function inView(sql: Sql, view: View) {
+  if (view === "archived") return sql`archived_at is not null`;
+  if (view === "inbox") return sql`archived_at is null and status <> 'spam'`;
+  return sql`archived_at is null and status = ${view}`;
+}
+
+/** The number on each chip. */
+export async function countViews(): Promise<Record<View, number>> {
+  const [c] = await db()<Record<View, number>[]>`
+    select
+      count(*) filter (where archived_at is null and status <> 'spam')::int as inbox,
+      count(*) filter (where archived_at is null and status = 'new')::int as new,
+      count(*) filter (where archived_at is null and status = 'replied')::int as replied,
+      count(*) filter (where archived_at is null and status = 'client')::int as client,
+      count(*) filter (where archived_at is null and status = 'spam')::int as spam,
+      count(*) filter (where archived_at is not null)::int as archived
+    from messages where deleted_at is null`;
+  return c;
+}
 
 export async function listMessages(f: Filters): Promise<{ rows: MessageSummary[]; total: number }> {
   const sql = db();
   const rows = await sql<Row[]>`
-    select id, name, email, status, left(body, 160) as preview, read_at is not null as read,
+    select id, name, email, status, project_type, left(body, 160) as preview, read_at is not null as read,
            created_at, count(*) over ()::int as total
     from messages
-    where deleted_at is null
-      and ${f.archived ? sql`archived_at is not null` : sql`archived_at is null`}
-      ${f.status ? sql`and status = ${f.status}` : sql``}
-      ${f.unread ? sql`and read_at is null` : sql``}
+    where deleted_at is null and ${inView(sql, f.view)}
       ${
         f.q
           ? sql`and (name ilike ${likePattern(f.q)} or email ilike ${likePattern(f.q)}
@@ -38,6 +67,7 @@ export async function listMessages(f: Filters): Promise<{ rows: MessageSummary[]
       name: r.name,
       email: r.email,
       status: r.status,
+      projectType: r.project_type,
       preview: r.preview,
       read: r.read,
       createdAt: r.created_at,
@@ -50,7 +80,6 @@ export async function getMessage(id: string): Promise<Message | null> {
   const [[m], replies] = await Promise.all([
     sql<
       (Omit<Row, "total" | "preview"> & {
-        project_type: string;
         budget: string;
         body: string;
         archived: boolean;

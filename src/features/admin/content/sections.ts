@@ -16,9 +16,9 @@ import { pageSeo } from "@/content/seo";
 import * as services from "@/content/services";
 import * as site from "@/content/site";
 import { solutions } from "@/content/solutions";
-import { HighlightSchema, NavItemSchema, SiteSchema } from "./schema";
+import { HighlightSchema, NavItemSchema, SiteSchema, type NavItem } from "./schema";
 
-const text = z.string().min(1);
+const text = z.string().min(1, "Fill this in.");
 const section = <T>(schema: z.ZodType<T>, fallback: T) => ({ schema, fallback });
 
 const PageSeoSchema = z.object({ title: z.string().trim().max(70), description: text.max(300) });
@@ -37,6 +37,22 @@ const HomeSectionsSchema = z
   .array(z.object({ id: z.enum(HOME_SECTIONS), visible: z.boolean() }))
   .length(HOME_SECTIONS.length)
   .refine((a) => new Set(a.map((s) => s.id)).size === a.length, "Each section must appear once.");
+
+export const HOME_LABELS: Record<(typeof HOME_SECTIONS)[number], string> = {
+  solutions: "Strategic solutions",
+  selected: "Selected work",
+  about: "About preview",
+  capabilities: "Capabilities",
+  next: "Next step",
+};
+
+/** Which home block a section's text appears in, for the "Hidden on Home" badge. */
+export const HOME_BLOCK: Partial<Record<string, (typeof HOME_SECTIONS)[number]>> = {
+  "solutions.items": "solutions",
+  "services.capabilities": "capabilities",
+  "services.capabilities_marquee": "capabilities",
+  "about.preview": "about",
+};
 
 /** Every editable content section: its Zod schema and the bundled src/content value it falls back to. */
 export const SECTIONS = {
@@ -65,8 +81,8 @@ export const SECTIONS = {
   "services.services": section(z.array(TitledSchema), services.services),
   "solutions.items": section(z.array(SolutionSchema).length(6), solutions),
   "site.settings": section(SiteSchema, site.site),
-  "site.primary_nav": section(z.array(NavItemSchema), site.primaryNav),
-  "site.menu_nav": section(z.array(NavItemSchema), site.menuNav),
+  "site.primary_nav": section(z.array(NavItemSchema), site.primaryNav as NavItem[]),
+  "site.menu_nav": section(z.array(NavItemSchema), site.menuNav as NavItem[]),
   "seo.pages": section(SeoPagesSchema, pageSeo),
 };
 
@@ -79,13 +95,41 @@ export const FIXED_LENGTH: readonly SectionKey[] = ["home.sections", "solutions.
 
 /** Admin navigation. Site settings and navigation are edited under Settings. */
 export const CONTENT_GROUPS: [string, SectionKey[]][] = [
-  ["Home", ["home.sections", "solutions.items", "services.capabilities", "services.capabilities_marquee", "about.preview"]],
-  ["About", ["about.mission", "about.vision", "about.journey_marquee", "about.journey", "about.beliefs", "about.interests", "about.gallery"]],
-  ["Experience", ["experience.chapters", "experience.timeline", "experience.education", "experience.toolkit"]],
+  [
+    "Home",
+    [
+      "home.sections",
+      "solutions.items",
+      "services.capabilities",
+      "services.capabilities_marquee",
+      "about.preview",
+    ],
+  ],
+  [
+    "About",
+    [
+      "about.mission",
+      "about.vision",
+      "about.journey_marquee",
+      "about.journey",
+      "about.beliefs",
+      "about.interests",
+      "about.gallery",
+    ],
+  ],
+  [
+    "Experience",
+    ["experience.chapters", "experience.timeline", "experience.education", "experience.toolkit"],
+  ],
   ["Résumé", ["resume.experience", "resume.skills", "resume.security", "resume.languages"]],
   ["Contact", ["services.services"]],
 ];
-export const SETTINGS_SECTIONS: SectionKey[] = ["site.settings", "site.primary_nav", "site.menu_nav", "seo.pages"];
+export const SETTINGS_SECTIONS: SectionKey[] = [
+  "site.settings",
+  "site.primary_nav",
+  "site.menu_nav",
+  "seo.pages",
+];
 
 const TITLES: Record<SectionKey, string> = {
   "home.sections": "Home page layout",
@@ -116,3 +160,17 @@ const TITLES: Record<SectionKey, string> = {
 };
 export const sectionTitle = (k: SectionKey) => TITLES[k];
 export type SectionValue<K extends SectionKey> = (typeof SECTIONS)[K]["fallback"];
+
+/** "Résumé" → "resume": the ?tab= value on the Website text page. */
+export const tabId = (group: string) =>
+  group
+    .normalize("NFKD")
+    .replace(/[^a-z]/gi, "")
+    .toLowerCase();
+
+/** Where a section is edited. */
+export function sectionHref(key: SectionKey) {
+  if (SETTINGS_SECTIONS.includes(key)) return "/admin/settings";
+  const group = CONTENT_GROUPS.find(([, keys]) => keys.includes(key))?.[0];
+  return group ? `/admin/content?tab=${tabId(group)}` : "/admin/content";
+}

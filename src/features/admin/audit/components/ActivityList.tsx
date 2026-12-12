@@ -1,5 +1,5 @@
 import { isSectionKey, sectionTitle } from "@/features/admin/content/sections";
-import { Empty, cardClass } from "@/features/admin/shared/ui";
+import { timeAgo } from "@/features/admin/shared/time";
 import { actionLabel, formatDate } from "../labels";
 import type { AuditRow } from "../server/queries";
 
@@ -8,20 +8,35 @@ function subject(r: AuditRow) {
   return r.entityId && isSectionKey(r.entityId) ? sectionTitle(r.entityId) : null;
 }
 
+const dot = (action: string) =>
+  action.endsWith("_failed") ? "bg-danger" : action.startsWith("auth.") ? "bg-muted" : "bg-accent";
+
+/** Log rows, to sit inside a card. */
 export default function ActivityList({ rows }: { rows: AuditRow[] }) {
-  if (!rows.length) return <Empty>No activity yet.</Empty>;
+  if (!rows.length)
+    return <p className="text-faint m-0 px-4 py-8 text-center text-[13px]">No activity yet.</p>;
   return (
-    <ul className={`${cardClass} divide-ink/10 m-0 list-none divide-y p-0`}>
+    <ul className="divide-line m-0 list-none divide-y p-0">
       {rows.map((r) => (
-        <li key={r.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5">
-          <span className="min-w-0 break-words">
-            <span className="font-medium">{actionLabel(r.action)}</span>
-            {subject(r) && <span className="text-ink/70"> · {subject(r)}</span>}
+        <li key={r.id} className="flex items-baseline gap-2.5 px-4 py-2.5 text-[13px]">
+          <span
+            aria-hidden="true"
+            className={`size-1.5 shrink-0 -translate-y-px rounded-full ${dot(r.action)}`}
+          />
+          <span className="text-ink/80 min-w-0 flex-1 leading-[1.45] break-words">
+            {actionLabel(r.action)}
+            {subject(r) && ` · ${subject(r)}`}
+            {r.ip && r.action.startsWith("auth.") && (
+              <span className="text-faint font-mono text-[11px]"> · {r.ip}</span>
+            )}
           </span>
-          <span className="text-ink/70 text-[15px]">
-            {formatDate(r.createdAt)}
-            {r.ip && r.action.startsWith("auth.") && ` · ${r.ip}`}
-          </span>
+          <time
+            dateTime={r.createdAt.toISOString()}
+            title={formatDate(r.createdAt)}
+            className="text-faint font-mono text-[11px] whitespace-nowrap"
+          >
+            {timeAgo(r.createdAt)}
+          </time>
         </li>
       ))}
     </ul>

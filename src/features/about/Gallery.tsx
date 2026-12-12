@@ -19,12 +19,13 @@ export default function Gallery({ items }: { items: Item[] }) {
 
   return (
     <>
-      <div className="columns-1 gap-3 md:columns-2 lg:columns-3">
+      {/* Phones: a swipeable row that runs to the screen edges. */}
+      <div className="gap-3 max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:[scrollbar-width:none] max-md:items-center max-md:overflow-x-auto max-md:px-5 md:columns-2 lg:columns-3">
         {items.map((it, i) => (
           <figure
             key={it.caption}
             data-tilt
-            className="bg-ink relative mb-3 break-inside-avoid overflow-hidden"
+            className={`bg-ink relative break-inside-avoid overflow-hidden max-md:w-[78vw] max-md:shrink-0 max-md:snap-start md:mb-3 ${it.src ? "" : "ring-paper/15 ring-1 ring-inset"}`}
             style={{ aspectRatio: it.aspect }}
           >
             {it.src && (
@@ -44,7 +45,7 @@ export default function Gallery({ items }: { items: Item[] }) {
                   onClick={() => show(i)}
                   data-cursor="Open"
                   aria-label={`Open ${it.caption} full screen`}
-                  className="mono-label bg-accent text-ink cursor-pointer px-2 py-[5px]"
+                  className="tap mono-label bg-accent text-ink cursor-pointer px-2 py-[5px]"
                 >
                   Expand ↗
                 </button>
@@ -81,7 +82,7 @@ export default function Gallery({ items }: { items: Item[] }) {
               <button
                 type="button"
                 onClick={() => dialog.current?.close()}
-                className="cursor-pointer"
+                className="tap cursor-pointer"
                 autoFocus
               >
                 Close ✕

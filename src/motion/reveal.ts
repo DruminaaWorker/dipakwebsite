@@ -169,8 +169,32 @@ export function initScrollEffects(startDelay: number, firstLoad: boolean) {
     );
   });
 
+  // Touch has no hover: light the row crossing the reading line instead.
+  let rows: IntersectionObserver | undefined;
+  if (window.matchMedia("(hover: none)").matches) {
+    rows = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("is-lit", e.isIntersecting)),
+      { rootMargin: "-55% 0px -44% 0px" },
+    );
+    document.querySelectorAll("[data-row]").forEach((el) => rows?.observe(el));
+  }
+
   // Sticky stacks: each panel shrinks and darkens as the next one covers it (≥768px only).
   const mm = gsap.matchMedia();
+  // Phones don't stack: images and chapter numbers grow into place as they scroll in.
+  mm.add("(max-width: 767px)", () => {
+    document.querySelectorAll<HTMLElement>("[data-zoom]").forEach((el) =>
+      gsap.fromTo(
+        el,
+        { scale: 0.88 },
+        {
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top bottom", end: "top 45%", scrub: true },
+        },
+      ),
+    );
+  });
   mm.add("(min-width: 768px)", () => {
     const stack = (sel: string, scale: number, dim: number, start: string, end: string) => {
       const items = Array.from(document.querySelectorAll<HTMLElement>(sel));
@@ -210,6 +234,7 @@ export function initScrollEffects(startDelay: number, firstLoad: boolean) {
 
   return () => {
     io.disconnect();
+    rows?.disconnect();
     mm.revert();
   };
 }

@@ -15,7 +15,9 @@ export default function SectionHeader({
 }) {
   return (
     <div className="mb-[7vh] flex flex-wrap items-end justify-between gap-[4vw] border-t border-current/20 pt-[2.4vh]">
-      <h2 className={`headline ${large ? "text-[min(9vw,150px)]" : "text-[min(7vw,110px)]"}`}>
+      <h2
+        className={`headline ${large ? "text-[clamp(42px,9vw,150px)]" : "text-[clamp(34px,7vw,110px)]"}`}
+      >
         <Frag>{title}</Frag>
       </h2>
       <span data-scr className={`mono-label ${muted ? "text-muted" : ""}`}>

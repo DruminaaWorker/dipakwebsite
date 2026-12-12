@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 process.env.ADMIN_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
 const { base32Decode, base32Encode, hotp, verifyTotp } = await import("./totp.ts");
-const { decrypt, encrypt, hashBackupCode } = await import("./crypto.ts");
+const { decrypt, encrypt, hashBackupCode, newBackupCodes } = await import("./crypto.ts");
 
 const rfcSecret = Buffer.from("12345678901234567890");
 
@@ -50,4 +50,23 @@ test("AES-GCM round-trips and rejects tampering", () => {
 
 test("backup code hashing ignores formatting", () => {
   assert.equal(hashBackupCode("abcd-efgh 2345-6777"), hashBackupCode("ABCDEFGH23456777"));
+});
+
+test("new backup codes: ten distinct 80-bit codes that match their stored hash however typed", () => {
+  const codes = newBackupCodes();
+  assert.equal(codes.length, 10);
+  assert.equal(new Set(codes).size, 10);
+  for (const c of codes) assert.match(c, /^[A-Z2-7]{4}(-[A-Z2-7]{4}){3}$/);
+  const typed = codes[0].toLowerCase().replaceAll("-", " ");
+  assert.equal(hashBackupCode(typed), hashBackupCode(codes[0]));
+  assert.notEqual(hashBackupCode(codes[1]), hashBackupCode(codes[0]));
+});
+
+test("setup confirm: a code from the new secret passes, one from the old secret doesn't", () => {
+  const now = Date.UTC(2026, 11, 12, 10, 0, 0);
+  const step = Math.floor(now / 30_000);
+  const fresh = base32Encode(Buffer.alloc(20, 1));
+  const old = base32Encode(Buffer.alloc(20, 2));
+  assert.equal(verifyTotp(fresh, hotp(base32Decode(fresh), step), 0, now), step);
+  assert.equal(verifyTotp(fresh, hotp(base32Decode(old), step), 0, now), null);
 });

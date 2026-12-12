@@ -5,7 +5,13 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { clientIp, requireAdmin, requireCsrf } from "@/features/admin/auth";
 import { signUpload } from "@/lib/cloudinary";
-import { MediaUpdateSchema, type ActionResult, type SignedUpload } from "../schema";
+import {
+  MediaUpdateSchema,
+  type ActionResult,
+  type MediaState,
+  type SignedUpload,
+} from "../schema";
+import { getAssignments, listMedia } from "./queries";
 import {
   assignSlot,
   createMedia,
@@ -52,10 +58,30 @@ export async function finalizeUploadAction(form: FormData): Promise<ActionResult
   const actor = await guard(form);
   const publicId = field(form, "publicId");
   const replaceId = field(form, "replaceId");
+  // Only ever shown as text; control characters are dropped.
+  const name = field(form, "name")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, 255);
   if (replaceId && !Uuid.safeParse(replaceId).success) return FAILED;
   return attempt("finalize", () =>
-    replaceId ? replaceMedia(actor, replaceId, publicId) : createMedia(actor, publicId),
+    replaceId ? replaceMedia(actor, replaceId, publicId, name) : createMedia(actor, publicId, name),
   );
+}
+
+/** The library and slot assignments, reloaded after a change. */
+export async function listMediaAction(form: FormData): Promise<MediaState | null> {
+  await guard(form);
+  try {
+    const [items, assigned] = await Promise.all([listMedia(), getAssignments()]);
+    return { items, assigned };
+  } catch (e) {
+    console.error("media action failed", {
+      action: "list",
+      error: e instanceof Error ? e.name : "unknown",
+    });
+    return null;
+  }
 }
 
 export async function updateMediaAction(form: FormData): Promise<ActionResult> {

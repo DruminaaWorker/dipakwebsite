@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { draftMode } from "next/headers";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import ProgressBar from "@/components/layout/ProgressBar";
@@ -40,6 +41,7 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { isEnabled: preview } = await draftMode();
   const [site, primaryNav, menuNav] = await Promise.all([
     getSection("site.settings"),
     getSection("site.primary_nav"),
@@ -57,13 +59,26 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </a>
           <SmoothScroll />
           <ProgressBar />
-          <Header site={site} primaryNav={primaryNav} menuNav={menuNav} />
+          <Header
+            site={site}
+            primaryNav={primaryNav.filter((n) => !n.hidden)}
+            menuNav={menuNav.filter((n) => !n.hidden)}
+          />
         </PublicChrome>
-        <div id="content" tabIndex={-1} className="outline-none">
+        <div id="content" tabIndex={-1} className="overflow-x-clip outline-none">
           {children}
         </div>
         <PublicChrome>
           <Footer site={site} />
+          {preview && (
+            <p className="text-ink fixed inset-x-0 bottom-0 z-90 m-0 flex flex-wrap justify-center gap-x-4 bg-[#efb84a] px-4 py-2 text-[14px] font-medium">
+              Preview: drafts are showing. Only you can see them.
+              {/* A plain link: an API route that switches preview off and returns to the admin. */}
+              <a href="/api/admin/preview?exit=1" className="hover:text-ink underline">
+                Exit preview
+              </a>
+            </p>
+          )}
           <PageTransition />
           <ScrollEffects />
           <div aria-hidden="true" className="grain" />

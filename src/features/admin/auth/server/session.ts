@@ -7,12 +7,19 @@ import { db } from "@/lib/db/client";
 import { csrfFor, randomToken, safeEqual, sha256 } from "./crypto";
 
 export const SESSION_COOKIE = "__Host-admin_session";
-const ABSOLUTE_MS = 12 * 60 * 60_000;
-const IDLE_MS = 30 * 60_000;
+export const ABSOLUTE_MS = 12 * 60 * 60_000;
+export const IDLE_MS = 30 * 60_000;
 const PENDING_MS = 5 * 60_000;
 const TOUCH_MS = 60_000;
 
-export type Session = { id: string; adminId: string; mfaPassed: boolean; token: string };
+export type Session = {
+  id: string;
+  adminId: string;
+  loginId: string;
+  mfaPassed: boolean;
+  expiresAt: Date;
+  token: string;
+};
 
 /** Client IP as set by Vercel's proxy; "0.0.0.0" when absent or malformed (all such requests share one lockout bucket). */
 export async function clientIp() {
@@ -20,21 +27,24 @@ export async function clientIp() {
   return isIP(ip) ? ip : "0.0.0.0";
 }
 
+export const userAgent = async () => (await headers()).get("user-agent")?.slice(0, 300) ?? null;
+
 /** Issues a new token (rotation) and sets the cookie. Pending sessions live 5 minutes, full ones 12 hours. */
 export async function createSession(adminId: string, mfaPassed: boolean) {
   const token = randomToken();
   const ttl = mfaPassed ? ABSOLUTE_MS : PENDING_MS;
-  const h = await headers();
   await db()`
     insert into sessions (admin_id, token_hash, mfa_passed, expires_at, ip, user_agent)
     values (${adminId}, ${sha256(token)}, ${mfaPassed}, ${new Date(Date.now() + ttl)},
-            ${await clientIp()}, ${h.get("user-agent")?.slice(0, 300) ?? null})`;
+            ${await clientIp()}, ${await userAgent()})`;
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: true,
     sameSite: "strict",
     path: "/",
-    maxAge: ttl / 1000,
+    // A full session's cookie outlives it by a day, so an ended session can be told apart from no session.
+    // The database decides when it really ends.
+    maxAge: (mfaPassed ? ttl + 86_400_000 : ttl) / 1000,
   });
 }
 
@@ -43,16 +53,31 @@ export const readSession = cache(async (): Promise<Session | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const [s] = await db()<
-    { id: string; admin_id: string; mfa_passed: boolean; last_seen_at: Date }[]
+    {
+      id: string;
+      admin_id: string;
+      email: string;
+      mfa_passed: boolean;
+      last_seen_at: Date;
+      expires_at: Date;
+    }[]
   >`
-    select id, admin_id, mfa_passed, last_seen_at from sessions
-    where token_hash = ${sha256(token)}
-      and expires_at > now()
-      and last_seen_at > now() - make_interval(secs => ${IDLE_MS / 1000})`;
+    select s.id, s.admin_id, a.email, s.mfa_passed, s.last_seen_at, s.expires_at
+    from sessions s join admin_user a on a.id = s.admin_id
+    where s.token_hash = ${sha256(token)}
+      and s.expires_at > now()
+      and s.last_seen_at > now() - make_interval(secs => ${IDLE_MS / 1000})`;
   if (!s) return null;
   if (Date.now() - s.last_seen_at.getTime() > TOUCH_MS)
     await db()`update sessions set last_seen_at = now() where id = ${s.id}`;
-  return { id: s.id, adminId: s.admin_id, mfaPassed: s.mfa_passed, token };
+  return {
+    id: s.id,
+    adminId: s.admin_id,
+    loginId: s.email,
+    mfaPassed: s.mfa_passed,
+    expiresAt: s.expires_at,
+    token,
+  };
 });
 
 /** Deletes this request's session row and cookie. */
@@ -64,7 +89,10 @@ export async function destroySession(id?: string) {
 /** Full (2FA-passed) session or a redirect to the login page. Call in every admin page and action. */
 export async function requireAdmin() {
   const s = await readSession();
-  if (!s?.mfaPassed) redirect("/admin/login");
+  if (!s?.mfaPassed) {
+    const ended = !s && (await cookies()).has(SESSION_COOKIE);
+    redirect(ended ? "/admin/login?ended=1" : "/admin/login");
+  }
   return s;
 }
 

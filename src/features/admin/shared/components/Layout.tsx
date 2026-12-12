@@ -1,16 +1,23 @@
 import Link from "next/link";
 
 const button =
-  "inline-flex items-center justify-center cursor-pointer text-[15px] transition-colors disabled:cursor-default disabled:opacity-45 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent";
+  "inline-flex items-center justify-center cursor-pointer text-[13px] transition-colors disabled:cursor-default disabled:opacity-45 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent";
 /** The one main action on a screen. */
-export const primaryBtn = `${button} bg-ink text-paper hover:bg-accent hover:text-ink px-5 py-2.5 font-medium`;
-export const secondaryBtn = `${button} border-ink/25 text-ink hover:border-ink hover:text-ink border bg-white px-4 py-2`;
-export const quietBtn = `${button} text-ink/75 hover:bg-ink/5 hover:text-ink px-2.5 py-1.5`;
-export const dangerBtn = `${button} text-danger hover:bg-danger/10 hover:text-danger px-2.5 py-1.5`;
+export const primaryBtn = `${button} bg-accent text-paper hover:bg-ink hover:text-paper min-h-9 rounded-lg px-3.5 py-1.5 font-semibold`;
+export const secondaryBtn = `${button} border-line-strong text-ink hover:border-muted hover:text-ink min-h-9 rounded-lg border px-3 py-1.5`;
+export const quietBtn = `${button} text-ink/80 hover:bg-ink/5 hover:text-ink rounded-md px-2.5 py-1.5`;
+export const dangerBtn = `${button} text-danger hover:bg-danger/10 hover:text-danger rounded-md px-2.5 py-1.5`;
+/** A filter pill: a button with aria-pressed. */
+export const chipClass = `${button} border-line-strong text-ink/80 hover:border-muted hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper min-h-[30px] gap-1.5 rounded-full border px-3 text-[12.5px]`;
 
-export const cardClass = "border-ink/10 border bg-white";
-export const h2Class = "font-display m-0 text-[20px] font-semibold tracking-[-.01em]";
-export const rowLink = "hover:bg-ink/[.03] hover:text-ink flex items-center gap-4 px-5 py-4";
+/** A checkbox drawn as an on/off switch. */
+export const switchClass =
+  "bg-line-strong checked:bg-accent before:bg-paper relative h-[22px] w-[38px] shrink-0 cursor-pointer appearance-none rounded-full transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-[18px] before:rounded-full before:transition-transform checked:before:translate-x-4";
+
+export const cardClass = "border-line bg-surface overflow-hidden rounded-xl border";
+export const h2Class = "m-0 text-[13px] font-semibold";
+export const rowLink =
+  "hover:bg-ink/[.03] hover:text-ink flex items-center gap-4 px-4 py-3 -outline-offset-2";
 
 export function PageHeader({
   title,
@@ -26,23 +33,23 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-3">
       {back && (
-        <Link href={back.href} className="text-ink/70 hover:text-ink w-max text-[15px]">
+        <Link href={back.href} className="text-muted hover:text-ink w-max text-[13px]">
           ← {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display m-0 text-[32px] leading-[1.15] font-semibold tracking-[-.02em] break-words">
+        <h1 className="m-0 text-[26px] leading-[1.2] font-semibold tracking-[-.02em] break-words">
           {title}
         </h1>
         {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
-      {note && <p className="text-ink/75 m-0 max-w-[640px] text-[16px]">{note}</p>}
+      {note && <p className="text-muted m-0 max-w-[640px] text-[14px]">{note}</p>}
     </header>
   );
 }
 
 const TONES = {
-  good: "bg-[#dcefe0] text-[#1d5a2c]",
+  good: "bg-accent/14 text-accent",
   strong: "bg-ink text-paper",
   plain: "bg-ink/10 text-ink",
 };
@@ -54,7 +61,9 @@ export function Badge({
   children: React.ReactNode;
 }) {
   return (
-    <span className={`px-2 py-0.5 text-[13px] font-medium whitespace-nowrap ${TONES[tone]}`}>
+    <span
+      className={`rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${TONES[tone]}`}
+    >
       {children}
     </span>
   );
@@ -64,7 +73,7 @@ export function Notice({ error, children }: { error?: boolean; children: React.R
   return (
     <p
       role={error ? "alert" : "status"}
-      className={`m-0 border-l-4 bg-white px-4 py-3 ${error ? "border-danger text-danger" : "border-[#2f7d43]"}`}
+      className={`bg-surface m-0 rounded-xl border px-4 py-3 text-[13.5px] ${error ? "border-danger/60 text-danger" : "border-accent/50"}`}
     >
       {children}
     </p>
@@ -72,7 +81,7 @@ export function Notice({ error, children }: { error?: boolean; children: React.R
 }
 
 export const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className={`${cardClass} text-ink/70 m-0 px-5 py-10 text-center`}>{children}</p>
+  <p className={`${cardClass} text-muted m-0 px-5 py-12 text-center text-[13px]`}>{children}</p>
 );
 
 export function Pager({
@@ -92,7 +101,7 @@ export function Pager({
           ← Newer
         </Link>
       )}
-      <span className="text-ink/70 text-[15px]">
+      <span className="text-faint font-mono text-[11px]">
         Page {page} of {pages}
       </span>
       {page < pages && (

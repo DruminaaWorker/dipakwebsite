@@ -40,7 +40,8 @@ export default function ImageSlot({
     <div
       data-img
       aria-hidden={src ? undefined : true}
-      className={`bg-ink relative overflow-hidden ${className}`}
+      // The hairline keeps an empty frame visible on dark sections.
+      className={`bg-ink relative overflow-hidden ${src ? "" : "ring-paper/15 ring-1 ring-inset"} ${className}`}
       style={{ aspectRatio: aspect, ...style }}
     >
       <div className="absolute inset-0">

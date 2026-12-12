@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { inputClass, quietBtn } from "@/features/admin/shared/ui";
 
 /** Editable "label / text" rows, posted as parallel `<name>.label` and `<name>.text` fields. */
@@ -10,12 +10,15 @@ export default function PairRows({
   labelHint,
   initial,
   error,
+  onRowsChange,
 }: {
   name: string;
   legend: string;
   labelHint: string;
   initial: [string, string][];
   error?: string;
+  /** Removing a row fires no input event, so the form is told here. */
+  onRowsChange: () => void;
 }) {
   const next = useRef(0);
   const row = (pair: [string, string]) => ({ key: next.current++, pair });
@@ -23,12 +26,14 @@ export default function PairRows({
     (initial.length ? initial : [["", ""] as [string, string]]).map(row),
   );
 
+  useEffect(() => onRowsChange(), [rows.length, onRowsChange]);
+
   return (
     <fieldset
       className="flex flex-col gap-3 border-0 p-0"
       aria-describedby={error ? `${name}-error` : undefined}
     >
-      <legend className="mb-2 text-[15px] font-medium">{legend}</legend>
+      <legend className="text-muted mb-2 text-[12px]">{legend}</legend>
       {rows.map(({ key, pair }, i) => (
         <div
           key={key}
@@ -66,7 +71,7 @@ export default function PairRows({
         + Add another
       </button>
       {error && (
-        <p id={`${name}-error`} className="text-danger m-0 text-[14px]">
+        <p id={`${name}-error`} className="text-danger m-0 text-[13px]">
           {error}
         </p>
       )}

@@ -1,14 +1,14 @@
 import { z } from "zod";
 
-const text = z.string().min(1);
+const text = z.string().min(1, "Fill this in.");
 const pair = z.tuple([text, text]);
 
 export const ProjectSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]+$/),
+  slug: z.string().regex(/^[a-z0-9-]+$/, "Use small letters, numbers and dashes only."),
   name: text,
   category: text,
   type: z.enum(["web", "mobile", "internal"]),
-  year: z.string().regex(/^\d{4}$/),
+  year: z.string().regex(/^\d{4}$/, "Use four digits, e.g. 2025."),
   role: text,
   stack: z.array(text).min(1),
   featured: z.boolean(),

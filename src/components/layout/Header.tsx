@@ -22,6 +22,7 @@ export default function Header({
   const [open, setOpen] = useState(false);
   const [onLight, setOnLight] = useState(false);
   const [sec, setSec] = useState({ n: "01", label: "" });
+  const [bar, setBar] = useState({ solid: false, hidden: false });
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -29,8 +30,16 @@ export default function Header({
   // Section under the viewport midline drives the label; section under the header drives its colour.
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
     const update = () => {
       raf = 0;
+      // Small screens: the bar gets a background once scrolled, leaves on the way down and returns on the way up.
+      const y = window.scrollY;
+      if (y < 40 || Math.abs(y - lastY) > 6) {
+        const b = { solid: y >= 40, hidden: y > 120 && y > lastY };
+        lastY = y;
+        setBar((p) => (p.solid === b.solid && p.hidden === b.hidden ? p : b));
+      }
       const mid = window.innerHeight / 2;
       const secs = Array.from(document.querySelectorAll<HTMLElement>("[data-sec]"));
       let cur: { n: string; label: string } | null = null;
@@ -58,17 +67,23 @@ export default function Header({
   }, [pathname]);
 
   const fg = !open && onLight ? "text-ink" : "text-paper";
+  const solid =
+    bar.solid && !open
+      ? `max-lg:backdrop-blur-md ${onLight ? "max-lg:bg-paper/90" : "max-lg:bg-ink/90"}`
+      : "";
+  // Never hide it from a keyboard user whose focus is inside.
+  const away = bar.hidden && !open ? "max-lg:[&:not(:has(:focus-visible))]:-translate-y-full" : "";
   const resCur = isCurrent(pathname, "/resume");
 
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-90 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[2vw] px-[4vw] py-5 ${fg}`}
+        className={`ease-expo pointer-events-none fixed inset-x-0 top-0 z-90 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[max(12px,2vw)] px-[max(20px,4vw)] py-5 transition-[translate,background-color] duration-500 max-lg:py-3 ${fg} ${solid} ${away}`}
       >
         <Link
           href="/"
           data-scrh
-          className="font-display pointer-events-auto justify-self-start text-[18px] font-semibold tracking-[-.03em] whitespace-nowrap"
+          className="tap font-display pointer-events-auto justify-self-start text-[18px] font-semibold tracking-[-.03em] whitespace-nowrap"
         >
           Dipak Lonkar
         </Link>
@@ -105,7 +120,7 @@ export default function Header({
             href="/resume"
             aria-current={resCur ? "page" : undefined}
             data-scrh
-            className="mono-label hidden whitespace-nowrap md:inline"
+            className="mono-label tap hidden whitespace-nowrap md:inline"
           >
             Résumé
           </Link>
@@ -116,7 +131,7 @@ export default function Header({
             aria-controls="site-menu"
             data-cursor={open ? "Close" : "Menu"}
             data-menubtn
-            className={`mono-label cursor-pointer items-center gap-2.5 py-2.5 ${open ? "flex" : "flex lg:hidden"}`}
+            className={`mono-label cursor-pointer items-center gap-2.5 py-3.5 ${open ? "flex" : "flex lg:hidden"}`}
           >
             <span className="flex flex-col gap-1" aria-hidden="true">
               <span

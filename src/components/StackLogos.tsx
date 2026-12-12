@@ -46,7 +46,7 @@ export default function StackLogos({ stack }: { stack: string[] }) {
       {stack.map((t, i) => (
         <li
           key={t}
-          className="logo-pill mono-label border-paper/30 flex items-center gap-2 rounded-full border py-1.5 pr-3 pl-2 text-[11px]"
+          className="logo-pill mono-label border-paper/30 flex items-center gap-2 rounded-full border py-1.5 pr-3 pl-2 text-[11px] max-md:text-[12px]"
           style={{ animationDelay: `${0.5 + i * 0.09}s` }}
         >
           <span className="logo-ico inline-flex">

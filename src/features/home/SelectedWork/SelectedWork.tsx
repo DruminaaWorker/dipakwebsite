@@ -7,7 +7,7 @@ import { pad2 } from "@/lib/utils";
 import LiquidImage from "./LiquidImage";
 
 const caseLink =
-  "mono-label text-ink hover:text-ink inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors hover:border-accent";
+  "tap mono-label text-ink hover:text-ink inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors hover:border-accent";
 
 export default async function SelectedWork() {
   const [projects, images] = await Promise.all([getPublishedProjects(), getSiteImages()]);
@@ -16,7 +16,7 @@ export default async function SelectedWork() {
     <section
       id="selected"
       data-sec="Selected work"
-      className="bg-paper text-ink scroll-mt-0 px-[4vw] pt-[16vh] pb-[14vh]"
+      className="bg-paper text-ink section-y scroll-mt-0 px-[max(20px,4vw)]"
     >
       <svg width="0" height="0" aria-hidden="true" className="absolute">
         <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%">
@@ -48,12 +48,13 @@ export default async function SelectedWork() {
               data-card
               className="bg-paper border-ink/20 relative border-t md:sticky md:top-[10vh] motion-reduce:md:relative motion-reduce:md:top-auto"
             >
-              <div className="bg-paper grid origin-top grid-cols-1 items-center gap-[4vw] pt-[4vh] pb-[5vh] md:min-h-[80vh] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <div className="bg-paper grid origin-top grid-cols-1 items-center gap-[max(28px,4vw)] pt-[4vh] pb-[5vh] md:min-h-[80vh] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <Link
                   href={href}
                   tabIndex={-1}
                   aria-hidden="true"
                   data-cursor="View"
+                  data-zoom
                   className="block min-w-0 md:order-2"
                 >
                   <LiquidImage>
@@ -85,7 +86,7 @@ export default async function SelectedWork() {
                     {p.stack.map((t) => (
                       <li
                         key={t}
-                        className="mono-label border-ink/40 rounded-full border px-2.5 py-1.5 text-[11px]"
+                        className="mono-label border-ink/40 rounded-full border px-2.5 py-1.5 text-[11px] max-md:text-[12px]"
                       >
                         {t}
                       </li>
@@ -107,7 +108,7 @@ export default async function SelectedWork() {
         <Link
           href="/work"
           data-cursor="Open"
-          className="mono-label text-ink hover:text-ink hover:border-accent border-b border-current pb-1.5 text-[13px]"
+          className="tap mono-label text-ink hover:text-ink hover:border-accent border-b border-current pb-1.5 text-[13px]"
         >
           All projects →
         </Link>

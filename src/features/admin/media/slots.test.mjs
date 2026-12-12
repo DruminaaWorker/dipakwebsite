@@ -26,10 +26,12 @@ test("project slots parse back, labels read well", () => {
   assert.deepEqual(parseProjectSlot(projectSlot(id, "shot-2")), { projectId: id, name: "shot-2" });
   assert.equal(parseProjectSlot("portrait"), null);
   const names = new Map([[id, "Loan CRM"]]);
-  assert.equal(slotLabel(projectSlot(id, "hero"), names), "Loan CRM · hero");
-  assert.equal(slotLabel(gallerySlot(2), names), "Gallery 03");
-  assert.equal(slotLabel("portrait", names), "Portrait");
-  assert.equal(slotLabel(ogSlot("about"), names), "Share image · about");
+  assert.equal(slotLabel(projectSlot(id, "hero"), names), "Cover of “Loan CRM”");
+  const gone = "0b6f6c1e-8f1a-4c39-9a51-3c6d2b7e1f01";
+  assert.equal(slotLabel(projectSlot(gone, "og"), names), "Link preview of “a deleted project”");
+  assert.equal(slotLabel(gallerySlot(2), names), "About gallery 03");
+  assert.equal(slotLabel("portrait", names), "Your photo");
+  assert.equal(slotLabel(ogSlot("about"), names), "Link preview · About page");
 });
 
 test("share image slots and crop URL", () => {
@@ -40,4 +42,11 @@ test("share image slots and crop URL", () => {
     ogImageUrl("https://res.cloudinary.com/c/image/upload/portfolio/x"),
     "https://res.cloudinary.com/c/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/portfolio/x",
   );
+});
+
+test("uploads are refused by type and size before they start", async () => {
+  const { rejectReason } = await import("./schema.ts");
+  assert.equal(rejectReason({ type: "image/png", size: 10 * 1024 * 1024 }), null);
+  assert.match(rejectReason({ type: "image/gif", size: 10 }), /Not a JPG/);
+  assert.match(rejectReason({ type: "image/jpeg", size: 12.4 * 1024 * 1024 }), /12\.4 MB is over/);
 });

@@ -7,6 +7,7 @@ import {
   daysAgo,
   headerSafe,
   likePattern,
+  retentionLabel,
 } from "./schema.ts";
 
 test("header values can't carry line breaks", () => {
@@ -24,16 +25,15 @@ test("search escapes LIKE wildcards", () => {
 });
 
 test("bad URL filters fall back instead of failing", () => {
-  assert.deepEqual(FilterSchema.parse({ status: "bogus", unread: "yes", page: "-3", q: ["a", "b"] }), {
-    q: "",
-    status: undefined,
-    unread: undefined,
-    page: 1,
-  });
-  assert.deepEqual(FilterSchema.parse({ status: "spam", unread: "1", page: "2", q: " acme " }), {
+  assert.deepEqual(
+    FilterSchema.parse({ view: "bogus", m: "not-an-id", page: "-3", q: ["a", "b"] }),
+    { q: "", view: "inbox", m: undefined, page: 1 },
+  );
+  const m = "0b6f6c1e-8f1a-4c39-9a51-3c6d2b7e1f00";
+  assert.deepEqual(FilterSchema.parse({ view: "spam", m, page: "2", q: " acme " }), {
     q: "acme",
-    status: "spam",
-    unread: "1",
+    view: "spam",
+    m,
     page: 2,
   });
 });
@@ -43,10 +43,22 @@ test("settings form: empty retention keeps forever, checkbox maps to boolean", (
     retentionDays: null,
     alertEmail: false,
   });
-  assert.deepEqual(SettingsFormSchema.parse({ retentionDays: "90", alertEmail: "on" }), {
-    retentionDays: 90,
+  assert.deepEqual(SettingsFormSchema.parse({ retentionDays: "365", alertEmail: "on" }), {
+    retentionDays: 365,
     alertEmail: true,
   });
-  assert.equal(SettingsFormSchema.safeParse({ retentionDays: "7", alertEmail: null }).success, false);
-  assert.equal(StoredSettingsSchema.safeParse({ retentionDays: -1, alertEmail: true }).success, false);
+  assert.equal(
+    SettingsFormSchema.safeParse({ retentionDays: "90", alertEmail: null }).success,
+    false,
+  );
+  assert.equal(
+    StoredSettingsSchema.safeParse({ retentionDays: -1, alertEmail: true }).success,
+    false,
+  );
+});
+
+test("retention labels, including an old stored value", () => {
+  assert.equal(retentionLabel(182), "6 months");
+  assert.equal(retentionLabel(730), "2 years");
+  assert.equal(retentionLabel(90), "90 days");
 });

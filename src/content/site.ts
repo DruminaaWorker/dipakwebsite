@@ -4,6 +4,7 @@ export const site = {
   email: "druminaa.dev@gmail.com",
   linkedin: "",
   github: "",
+  whatsapp: "",
 };
 
 export const primaryNav = [

@@ -11,10 +11,10 @@ export const generateMetadata = () => pageMetadata("resume");
 
 const asideHead = "mono-label border-t border-ink/20 pt-[2vh]";
 const asideLink =
-  "text-[17px] text-ink [overflow-wrap:anywhere] hover:text-ink hover:underline hover:decoration-accent";
+  "tap text-[17px] text-ink [overflow-wrap:anywhere] hover:text-ink hover:underline hover:decoration-accent";
 const row =
-  "grid grid-cols-1 gap-[2vw] border-t border-ink/20 pt-[3vh] md:grid-cols-[150px_minmax(0,1fr)]";
-const h2 = "headline text-[min(7vw,110px)]";
+  "grid grid-cols-1 gap-[max(12px,2vw)] border-t border-ink/20 pt-[3vh] md:grid-cols-[150px_minmax(0,1fr)]";
+const h2 = "headline text-[clamp(34px,7vw,110px)]";
 
 function Bullets({ items }: { items: string[] }) {
   return (
@@ -47,7 +47,7 @@ export default async function ResumePage() {
     <main>
       <section
         data-sec="Résumé"
-        className="bg-ink text-paper flex min-h-[78vh] flex-col justify-end gap-[5vh] px-[4vw] pt-[22vh] pb-[7vh]"
+        className="bg-ink text-paper flex min-h-[78vh] flex-col justify-end gap-[5vh] px-[max(20px,4vw)] pt-[22vh] pb-[7vh]"
       >
         <div className="mono-label text-muted flex flex-wrap justify-between gap-[4vw]">
           <span data-scr className="whitespace-nowrap">
@@ -58,7 +58,7 @@ export default async function ResumePage() {
         <h1 className="headline text-[min(22vw,360px)] leading-[.78] uppercase">
           <Frag>Résumé</Frag>
         </h1>
-        <div className="border-paper/20 grid grid-cols-1 items-end gap-[4vw] border-t pt-[3vh] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="border-paper/20 grid grid-cols-1 items-end gap-[max(28px,4vw)] border-t pt-[3vh] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <span className="mono-label text-muted leading-[1.7]">
             Independent software developer
             <br />
@@ -96,8 +96,8 @@ export default async function ResumePage() {
         </div>
       </section>
 
-      <section data-sec="CV" className="bg-paper text-ink px-[4vw] py-[14vh]">
-        <div className="grid grid-cols-1 items-start gap-[5vw] md:grid-cols-[minmax(240px,1fr)_minmax(0,2.4fr)]">
+      <section data-sec="CV" className="bg-paper text-ink px-[max(20px,4vw)] py-[14vh]">
+        <div className="grid grid-cols-1 items-start gap-[max(28px,5vw)] md:grid-cols-[minmax(240px,1fr)_minmax(0,2.4fr)]">
           <aside className="flex flex-col gap-[5vh] md:sticky md:top-[100px]">
             <div className="flex flex-col gap-3.5">
               <h2 className={asideHead}>Contact</h2>
@@ -185,7 +185,7 @@ export default async function ResumePage() {
                       <Link
                         href={`/work/${p.slug}`}
                         data-cursor="View"
-                        className="text-ink hover:text-ink hover:decoration-accent hover:underline hover:decoration-[3px]"
+                        className="tap text-ink hover:text-ink hover:decoration-accent hover:underline hover:decoration-[3px]"
                       >
                         {p.name} →
                       </Link>

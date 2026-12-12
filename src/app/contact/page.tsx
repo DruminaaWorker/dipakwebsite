@@ -4,7 +4,7 @@ import { getSection } from "@/features/admin/content";
 import ContactForm from "@/features/contact/ContactForm";
 import CopyEmail from "@/features/contact/CopyEmail";
 import { pageMetadata } from "@/features/admin/seo";
-import { pad2 } from "@/lib/utils";
+import { pad2, whatsappLink } from "@/lib/utils";
 
 export const generateMetadata = () => pageMetadata("contact");
 
@@ -22,13 +22,14 @@ export default async function ContactPage() {
       site.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, ""),
     ],
     ["GitHub", site.github, site.github.replace(/^https?:\/\/(www\.)?github\.com\//, "")],
+    ["WhatsApp", site.whatsapp && whatsappLink(site.whatsapp), site.whatsapp],
   ].filter(([, href]) => href);
 
   return (
     <main>
       <section
         data-sec="Contact"
-        className="bg-ink text-paper flex min-h-screen flex-col justify-end gap-[6vh] px-[4vw] pt-[20vh] pb-[8vh]"
+        className="bg-ink text-paper flex min-h-screen flex-col justify-end gap-[6vh] px-[max(20px,4vw)] pt-[20vh] pb-[8vh]"
       >
         <div className="mono-label flex flex-wrap justify-between gap-[4vw]">
           <span className="flex items-center gap-2.5">
@@ -37,7 +38,7 @@ export default async function ContactPage() {
           </span>
           <span className="text-muted">Usually replies within 2 days</span>
         </div>
-        <h1 className="headline text-[clamp(52px,10.5vw,200px)] leading-[.84] uppercase">
+        <h1 className="headline text-[clamp(52px,10.5vw,200px)] leading-[.84] uppercase max-md:text-[15vw]">
           <Frag>Let’s make</Frag>
           <Frag delay={150}>something</Frag>
           <Frag delay={300} className="text-accent">
@@ -45,7 +46,7 @@ export default async function ContactPage() {
           </Frag>
         </h1>
         {site.email && <CopyEmail email={site.email} />}
-        <div className="grid grid-cols-1 gap-[2vw] md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-[max(12px,2vw)] md:grid-cols-3">
           {socials.map(([k, href, handle]) => (
             <a
               key={k}
@@ -67,9 +68,9 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
-      <section data-sec="Services" className="bg-paper text-ink px-[4vw] pt-[16vh] pb-[14vh]">
+      <section data-sec="Services" className="bg-paper text-ink section-y px-[max(20px,4vw)]">
         <SectionHeader title="Services" label="(01) What I can help with" />
-        <div className="grid grid-cols-1 gap-[3vw] sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-[max(28px,3vw)] sm:grid-cols-2 md:grid-cols-4">
           {services.map((s, i) => (
             <div
               key={s.title}

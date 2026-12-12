@@ -18,7 +18,10 @@ async function attempt(action: string, fn: () => Promise<ActionResult>): Promise
   try {
     return await fn();
   } catch (e) {
-    console.error("content action failed", { action, error: e instanceof Error ? e.name : "unknown" });
+    console.error("content action failed", {
+      action,
+      error: e instanceof Error ? e.name : "unknown",
+    });
     return FAILED;
   }
 }

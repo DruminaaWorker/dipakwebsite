@@ -4,19 +4,27 @@ export const STATUSES = ["new", "replied", "client", "spam"] as const;
 export type Status = (typeof STATUSES)[number];
 export const statusLabel = (s: Status) => s[0].toUpperCase() + s.slice(1);
 
-export const RETENTION_DAYS = ["30", "90", "180", "365"] as const;
+export const RETENTION_DAYS = ["182", "365", "730"] as const;
+const RETENTION_LABEL: Record<string, string> = { 182: "6 months", 365: "1 year", 730: "2 years" };
+/** "1 year"; an older stored value that isn't one of the options reads "90 days". */
+export const retentionLabel = (days: number) => RETENTION_LABEL[days] ?? `${days} days`;
 /** Deleted messages stay in the trash this long, then are removed for good. */
 export const TRASH_DAYS = 30;
 export const PAGE_SIZE = 50;
 
 const one = z.string().trim();
 
-/** Inbox list filters from the URL. Anything malformed falls back to "no filter". */
+/** The list's chips. Inbox is everything not archived and not spam; a status chip leaves archived out. */
+export const VIEWS = ["inbox", ...STATUSES, "archived"] as const;
+export type View = (typeof VIEWS)[number];
+export const viewLabel = (v: View) => v[0].toUpperCase() + v.slice(1);
+
+/** Inbox filters from the URL. Anything malformed falls back to the plain inbox. */
 export const FilterSchema = z.object({
   q: one.max(200).catch(""),
-  status: z.enum(STATUSES).optional().catch(undefined),
-  unread: z.literal("1").optional().catch(undefined),
-  archived: z.literal("1").optional().catch(undefined),
+  view: z.enum(VIEWS).catch("inbox"),
+  /** The open message. */
+  m: z.uuid().optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
 });
 export type Filters = z.infer<typeof FilterSchema>;
@@ -52,13 +60,13 @@ export type MessageSummary = {
   name: string;
   email: string;
   status: Status;
+  projectType: string;
   preview: string;
   read: boolean;
   createdAt: Date;
 };
 
 export type Message = MessageSummary & {
-  projectType: string;
   budget: string;
   body: string;
   archived: boolean;

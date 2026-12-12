@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#0a0b0c;color:#ededeb;font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:oklch(0.86 0.19 128)}a:hover{color:#fff}
+input,textarea,select,button{font:inherit;color:inherit}
+::placeholder{color:#5d6064}
+select option{background:#141517}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:#0a0b0c;padding:{{ shellPad }}">
+<div style="position:relative;width:100%;max-width:{{ shellMaxW }};height:{{ shellH }};border-radius:{{ shellRadius }};border:{{ shellBorder }};overflow:hidden;background:#0d0e0f;display:flex;flex-direction:column">
+
+<sc-if value="{{ showAuth }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
+<div style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="width:22px;height:22px;border-radius:6px;background:oklch(0.86 0.19 128)"></div>
+    <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#8a8c90">drumina.design / admin</span>
+  </div>
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+  <form onSubmit="{{ submitLogin }}" style="display:flex;flex-direction:column;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Sign in</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Owner account only.</p>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Login ID
+      <input value="{{ loginId }}" onChange="{{ onLoginId }}" autoComplete="username" style="width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+    </label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Password
+      <input type="password" value="{{ pw }}" onChange="{{ onPw }}" autoComplete="current-password" placeholder="••••••••" style="width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+    </label>
+    <sc-if value="{{ hasLoginErr }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0;font-size:13px;line-height:1.45;color:oklch(0.74 0.16 25)">{{ loginErr }}</p>
+    </sc-if>
+    <button type="submit" style="height:44px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:14px;cursor:pointer">Continue</button>
+    <sc-if value="{{ hints }}" hint-placeholder-val="{{ true }}">
+      <p style="margin:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:1.6;color:#6f7276">Demo: any password signs in. Type “wrong” to fail. 5 fails locks you out.</p>
+    </sc-if>
+  </form>
+  </sc-if>
+
+  <sc-if value="{{ isOtp }}" hint-placeholder-val="{{ false }}">
+  <form onSubmit="{{ submitOtp }}" style="display:flex;flex-direction:column;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Two-step check</h1>
+      <p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#8a8c90">{{ otpIntro }}</p>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">{{ otpLabel }}
+      <input value="{{ otp }}" onChange="{{ onOtp }}" maxLength="{{ otpMax }}" inputMode="{{ otpMode }}" autoComplete="one-time-code" placeholder="{{ otpPlaceholder }}" style="width:100%;height:52px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-family:'Geist Mono',ui-monospace,monospace;font-size:22px;letter-spacing:0.3em;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+    </label>
+    <sc-if value="{{ hasOtpErr }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0;font-size:13px;color:oklch(0.74 0.16 25)">{{ otpErr }}</p>
+    </sc-if>
+    <button type="submit" style="height:44px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:14px;cursor:pointer">Verify</button>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <button type="button" onClick="{{ toggleBackup }}" style="border:0;background:transparent;padding:0;color:oklch(0.86 0.19 128);font-size:13px;cursor:pointer">{{ toggleBackupLabel }}</button>
+      <button type="button" onClick="{{ backToLogin }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:13px;cursor:pointer">Back</button>
+    </div>
+    <sc-if value="{{ hints }}" hint-placeholder-val="{{ true }}">
+      <p style="margin:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:1.6;color:#6f7276">Demo: any 6 digits work, 000000 fails. Backup codes: any 8+ characters.</p>
+    </sc-if>
+  </form>
+  </sc-if>
+
+  <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div style="width:40px;height:40px;border-radius:10px;border:1px solid oklch(0.74 0.16 25);display:flex;align-items:center;justify-content:center;color:oklch(0.74 0.16 25);font-weight:600">!</div>
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Too many attempts</h1>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#8a8c90">Five wrong tries in 15 minutes locked sign-in from this IP address. Try again in 15 minutes.</p>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#8a8c90">If 20 wrong tries happen in an hour from anywhere, sign-in is locked for everyone.</p>
+    </div>
+    <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#6f7276;padding:12px;border:1px solid #25272b;border-radius:8px">IP 203.0.113.24 · locked until {{ lockUntil }}</div>
+    <button onClick="{{ resetLock }}" style="height:40px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">Reset lockout (demo)</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isTimeout }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">You’ve been signed out</h1>
+      <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#8a8c90">Sessions end after 30 minutes without activity, or after 12 hours at most. Unsaved changes on the page you were on are lost.</p>
+    </div>
+    <button onClick="{{ signInAgain }}" style="height:44px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:14px;cursor:pointer">Sign in again</button>
+  </div>
+  </sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showApp }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;min-height:0">
+
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+  <div style="width:248px;flex:none;border-right:1px solid #1f2124;background:#0f1012;display:flex;flex-direction:column;padding:16px 12px 12px;gap:18px;overflow:auto">
+    <div style="display:flex;align-items:center;gap:10px;padding:2px 6px">
+      <div style="width:30px;height:30px;border-radius:8px;background:oklch(0.86 0.19 128);color:#0d0e0f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none">{{ initial }}</div>
+      <div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13.5px;font-weight:600">{{ siteName }}</span><span style="font-size:11.5px;color:#6f7276">Portfolio admin</span></div>
+    </div>
+    <button onClick="{{ viewSite }}" style="display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:9px;border:1px solid #25272b;background:#141517;cursor:pointer;text-align:left" style-hover="border-color:#3a3d42">
+      <span style="width:7px;height:7px;border-radius:50%;background:oklch(0.86 0.19 128);box-shadow:0 0 0 3px oklch(0.86 0.19 128 / 0.18);flex:none"></span>
+      <span style="flex:1;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#c9cbce">drumina.design</span>
+      <span style="font-size:11px;color:#6f7276">Live ↗</span>
+    </button>
+    <nav style="display:flex;flex-direction:column;gap:16px">
+      <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="padding:0 10px 6px;font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#55585c">{{ g.label }}</span>
+          <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+            <button onClick="{{ n.onClick }}" style="position:relative;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:7px;border:0;background:{{ n.bg }};color:{{ n.color }};font-size:13.5px;text-align:left;cursor:pointer">
+              <span style="position:absolute;left:-12px;top:9px;bottom:9px;width:2px;border-radius:0 2px 2px 0;background:{{ n.bar }}"></span>
+              <span style="width:6px;height:6px;border-radius:2px;background:{{ n.mark }};flex:none"></span>
+              <span style="flex:1">{{ n.label }}</span>
+              <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:{{ n.badgeBg }};color:{{ n.badgeColor }};font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="flex:1"></div>
+    <div style="padding:12px;border-radius:10px;background:#141517;border:1px solid #1f2124;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#a4a6aa">Session</span><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ sessionLeft }}</span></div>
+      <div style="height:3px;border-radius:2px;background:#26282c;overflow:hidden"><div style="height:100%;width:{{ sessionPct }};background:oklch(0.86 0.19 128)"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:11px;color:#6f7276">Signs out after 30 min idle</span><button onClick="{{ simTimeout }}" style="border:0;background:transparent;padding:0;font-size:11px;color:#8a8c90;cursor:pointer;text-decoration:underline">Simulate</button></div>
+    </div>
+    <div style="position:relative">
+      <sc-if value="{{ acctMenu }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#1a1b1e;border:1px solid #2c2e33;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:5">
+        <button onClick="{{ goSettings }}" style="height:34px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:#ededeb;font-size:13px;text-align:left;cursor:pointer" style-hover="background:#24262a">Settings</button>
+        <button onClick="{{ resetDemo }}" style="height:34px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:#ededeb;font-size:13px;text-align:left;cursor:pointer" style-hover="background:#24262a">Reset demo data</button>
+        <div style="height:1px;background:#2c2e33;margin:4px 0"></div>
+        <button onClick="{{ signOut }}" style="height:34px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:oklch(0.74 0.16 25);font-size:13px;text-align:left;cursor:pointer" style-hover="background:#24262a">Sign out</button>
+      </div>
+      </sc-if>
+      <button onClick="{{ toggleAcct }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;border:0;background:{{ acctBg }};cursor:pointer;text-align:left" style-hover="background:#1a1b1e">
+        <div style="width:30px;height:30px;border-radius:50%;background:#26282c;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none">{{ initials }}</div>
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:13px">{{ siteName }}</span><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:#6f7276">druminaa · owner</span></div>
+        <span style="color:#8a8c90;font-size:14px;letter-spacing:1px">···</span>
+      </button>
+    </div>
+  </div>
+  </sc-if>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 4px;border-bottom:1px solid #1f2124;background:#0f1012">
+      <button onClick="{{ openDrawer }}" aria-label="Menu" style="width:44px;height:44px;border:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer">
+        <span style="width:18px;height:1.5px;background:#ededeb"></span><span style="width:18px;height:1.5px;background:#ededeb"></span><span style="width:18px;height:1.5px;background:#ededeb"></span>
+      </button>
+      <span style="font-size:15px;font-weight:600">{{ pageTitle }}</span>
+      <div style="flex:1"></div>
+      <sc-if value="{{ hasNewBadge }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goMessages }}" style="height:28px;padding:0 10px;border-radius:14px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-size:12px;font-weight:600;cursor:pointer">{{ newCount }} new</button></sc-if>
+    </div>
+    </sc-if>
+
+    <div ref="{{ mainRef }}" onScroll="{{ onMainScroll }}" style="flex:1;overflow:auto;min-height:0">
+    <div style="max-width:1120px;margin:0 auto;padding:{{ mainPad }}">
+
+<!-- DASHBOARD -->
+<sc-if value="{{ pDash }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Dashboard</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">{{ greeting }}</p>
+    </div>
+    <button onClick="{{ newProject }}" style="height:36px;padding:0 14px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:13px;cursor:pointer">New project</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+    <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4">
+      <button onClick="{{ st.onClick }}" style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;cursor:pointer" style-hover="border-color:#3a3d42">
+        <span style="font-size:12px;color:#8a8c90">{{ st.label }}</span>
+        <span style="font-size:32px;font-weight:500;letter-spacing:-0.03em;line-height:1;color:{{ st.color }}">{{ st.value }}</span>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ st.note }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start">
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #1f2124">
+        <h2 style="margin:0;font-size:13px;font-weight:600">New messages</h2>
+        <button onClick="{{ goMessages }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:12px;cursor:pointer">All messages →</button>
+      </div>
+      <sc-if value="{{ dashMsgEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:32px 16px;text-align:center;font-size:13px;color:#6f7276">No new messages. Contact form replies land here.</div>
+      </sc-if>
+      <sc-for list="{{ dashMsgs }}" as="m" hint-placeholder-count="3">
+        <button onClick="{{ m.onClick }}" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:0;border-top:{{ m.border }};background:transparent;text-align:left;cursor:pointer" style-hover="background:#18191c">
+          <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:13.5px;font-weight:500">{{ m.name }}</span><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;white-space:nowrap">{{ m.when }}</span></div>
+          <span style="font-size:13px;color:#9a9ca0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.subject }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #1f2124">
+        <h2 style="margin:0;font-size:13px;font-weight:600">Recent activity</h2>
+        <button onClick="{{ goActivity }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:12px;cursor:pointer">Full log →</button>
+      </div>
+      <sc-for list="{{ dashAct }}" as="a" hint-placeholder-count="5">
+        <div style="display:flex;align-items:baseline;gap:10px;padding:10px 16px;border-top:{{ a.border }}">
+          <span style="width:6px;height:6px;border-radius:50%;background:{{ a.dot }};flex:none;transform:translateY(-1px)"></span>
+          <span style="flex:1;font-size:13px;line-height:1.45;color:#c9cbce">{{ a.text }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;white-space:nowrap">{{ a.when }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- PROJECTS -->
+<sc-if value="{{ pProjects }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Projects</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Order here is the order on the site. Drafts are visible only to you, through Preview.</p>
+    </div>
+    <button onClick="{{ newProject }}" style="height:36px;padding:0 14px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:13px;cursor:pointer">New project</button>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ projChips }}" as="c" hint-placeholder-count="3">
+      <button onClick="{{ c.onClick }}" style="height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;cursor:pointer;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};display:flex;align-items:center;gap:6px">{{ c.label }}<span style="opacity:.6">{{ c.count }}</span></button>
+    </sc-for>
+  </div>
+  <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+    <sc-if value="{{ projEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:48px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <span style="font-size:15px;font-weight:500">Nothing here</span>
+        <span style="font-size:13px;color:#8a8c90">No projects match this filter.</span>
+      </div>
+    </sc-if>
+    <sc-for list="{{ projRows }}" as="p" hint-placeholder-count="5">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-top:{{ p.border }}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <sc-if value="{{ p.canReorder }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <button onClick="{{ p.onUp }}" aria-label="Move up" style="width:24px;height:20px;border-radius:4px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ p.upOp }}">▲</button>
+            <button onClick="{{ p.onDown }}" aria-label="Move down" style="width:24px;height:20px;border-radius:4px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ p.downOp }}">▼</button>
+          </div>
+          </sc-if>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;width:18px">{{ p.num }}</span>
+          <div style="width:64px;height:44px;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(135deg,#1c1d20 0 6px,#17181b 6px 12px);border:1px solid #25272b;flex:none">
+            <sc-if value="{{ p.hasSrc }}" hint-placeholder-val="{{ false }}"><span style="display:block;width:100%;height:100%;background-image:{{ p.bgImg }};background-size:cover;background-repeat:no-repeat;background-position:center;pointer-events:none"></span></sc-if>
+          </div>
+        </div>
+        <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button onClick="{{ p.onEdit }}" style="border:0;background:transparent;padding:0;font-size:15px;font-weight:500;cursor:pointer;text-align:left" style-hover="color:oklch(0.86 0.19 128)">{{ p.title }}</button>
+            <span style="height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:500;display:flex;align-items:center;background:{{ p.stBg }};color:{{ p.stColor }}">{{ p.statusLabel }}</span>
+          </div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">/work/{{ p.slug }} · {{ p.year }} · edited {{ p.updatedRel }}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onClick="{{ p.onStar }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:{{ p.starColor }};font-size:12px;cursor:pointer">{{ p.starLabel }}</button>
+          <button onClick="{{ p.onPreview }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">Preview</button>
+          <button onClick="{{ p.onDup }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">Duplicate</button>
+          <button onClick="{{ p.onEdit }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">Edit</button>
+          <button onClick="{{ p.onDel }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:oklch(0.74 0.16 25);font-size:12px;cursor:pointer">Delete</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- PROJECT EDITOR -->
+<sc-if value="{{ pEdit }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button onClick="{{ backToProjects }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:13px;cursor:pointer">← Projects</button>
+      <span style="height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:500;display:flex;align-items:center;background:{{ ed.stBg }};color:{{ ed.stColor }}">{{ ed.statusLabel }}</span>
+      <sc-if value="{{ edDirty }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:oklch(0.86 0.19 128)">● Unsaved changes</span></sc-if>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onClick="{{ ed.onPreview }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">Preview</button>
+      <button onClick="{{ ed.onSecondary }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">{{ ed.secondaryLabel }}</button>
+      <button onClick="{{ ed.onPrimary }}" style="height:36px;padding:0 14px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:13px;cursor:pointer">{{ ed.primaryLabel }}</button>
+    </div>
+  </div>
+  <input value="{{ ed.title }}" onChange="{{ ef.title }}" placeholder="Project title" style="width:100%;font-size:30px;font-weight:600;letter-spacing:-0.02em;background:transparent;border:0;border-bottom:1px solid #25272b;padding:6px 0 12px;outline:none;color:#ededeb" style-focus="border-bottom-color:oklch(0.86 0.19 128)">
+  <div style="display:grid;grid-template-columns:{{ sideCols }};gap:16px;align-items:start">
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">URL slug
+          <input value="{{ ed.slug }}" onChange="{{ ef.slug }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Year
+          <input value="{{ ed.year }}" onChange="{{ ef.year }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Role
+          <input value="{{ ed.role }}" onChange="{{ ef.role }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Tags
+          <input value="{{ ed.tags }}" onChange="{{ ef.tags }}" placeholder="Comma separated" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+        </label>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Summary
+        <textarea value="{{ ed.summary }}" onChange="{{ ef.summary }}" rows="2" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;line-height:1.5;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Case study
+        <textarea value="{{ ed.body }}" onChange="{{ ef.body }}" rows="9" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;line-height:1.6;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+      </label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:13px;font-weight:600">Cover image</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <sc-for list="{{ coverOpts }}" as="co" hint-placeholder-count="8">
+            <button onClick="{{ co.onClick }}" title="{{ co.name }}" style="aspect-ratio:1;border-radius:6px;padding:0;overflow:hidden;cursor:pointer;border:2px solid {{ co.border }};background:repeating-linear-gradient(135deg,#1c1d20 0 5px,#17181b 5px 10px);position:relative">
+              <sc-if value="{{ co.hasSrc }}" hint-placeholder-val="{{ false }}"><span style="display:block;width:100%;height:100%;background-image:{{ co.bgImg }};background-size:cover;background-repeat:no-repeat;background-position:center;pointer-events:none"></span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ ed.coverName }}</span>
+        <label style="height:34px;border-radius:7px;border:1px dashed #3a3d42;color:#c9cbce;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="border-color:oklch(0.86 0.19 128)">Upload new cover<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange="{{ onUploadCover }}" style="display:none"></label>
+      </div>
+      <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:13px;font-weight:600">Featured</span><span style="font-size:12px;color:#8a8c90">Shown first on Home</span></div>
+        <button onClick="{{ ef.featured }}" style="width:38px;height:22px;border-radius:11px;border:0;padding:0;background:{{ ed.tgBg }};cursor:pointer;display:flex;align-items:center;flex:none"><span style="width:18px;height:18px;border-radius:50%;background:#0d0e0f;margin-left:{{ ed.tgKnob }}"></span></button>
+      </div>
+      <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:1px solid #1f2124;display:flex;justify-content:space-between"><h2 style="margin:0;font-size:13px;font-weight:600">Earlier versions</h2><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ ed.versionCount }}</span></div>
+        <sc-if value="{{ ed.noVersions }}" hint-placeholder-val="{{ false }}"><div style="padding:16px;font-size:12.5px;color:#6f7276">Each save keeps the previous version here.</div></sc-if>
+        <sc-for list="{{ edVersions }}" as="v" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-top:{{ v.border }}">
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12.5px">{{ v.when }}</span><span style="font-size:11.5px;color:#6f7276;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ v.label }}</span></div>
+            <button onClick="{{ v.onRestore }}" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">Restore</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- WEBSITE TEXT -->
+<sc-if value="{{ pText }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+  <div>
+    <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Website text</h1>
+    <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Saving updates the live site. Every section keeps its earlier versions.</p>
+  </div>
+  <div style="display:flex;gap:4px;border-bottom:1px solid #25272b;overflow-x:auto">
+    <sc-for list="{{ textTabs }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.onClick }}" style="height:40px;padding:0 12px;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;background:transparent;color:{{ t.color }};font-size:13.5px;cursor:pointer;white-space:nowrap">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ isHomeText }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+    <div style="padding:14px 16px;border-bottom:1px solid #1f2124"><h2 style="margin:0;font-size:13px;font-weight:600">Home sections</h2><p style="margin:4px 0 0;font-size:12.5px;color:#8a8c90">Show, hide or reorder what appears on the Home page.</p></div>
+    <sc-for list="{{ homeRows }}" as="h" hint-placeholder-count="6">
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:{{ h.border }}">
+        <div style="display:flex;gap:4px">
+          <button onClick="{{ h.onUp }}" aria-label="Move up" style="width:26px;height:26px;border-radius:5px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ h.upOp }}">▲</button>
+          <button onClick="{{ h.onDown }}" aria-label="Move down" style="width:26px;height:26px;border-radius:5px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ h.downOp }}">▼</button>
+        </div>
+        <span style="flex:1;font-size:13.5px;color:{{ h.color }}">{{ h.label }}</span>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ h.state }}</span>
+        <button onClick="{{ h.onToggle }}" style="width:38px;height:22px;border-radius:11px;border:0;padding:0;background:{{ h.tgBg }};cursor:pointer;display:flex;align-items:center;flex:none"><span style="width:18px;height:18px;border-radius:50%;background:#0d0e0f;margin-left:{{ h.tgKnob }}"></span></button>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isResumeText }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    <div style="width:44px;height:54px;border-radius:6px;border:1px solid #2c2e33;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-family:'Geist Mono',ui-monospace,monospace;font-size:9px;color:#8a8c90;flex:none">PDF</div>
+    <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:3px;min-width:0">
+      <span style="font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis">{{ resume.name }}</span>
+      <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ resume.meta }}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button onClick="{{ resume.simFail }}" style="border:0;background:transparent;padding:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;cursor:pointer">Simulate 6 MB file</button>
+      <label style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;color:#ededeb;font-size:13px;cursor:pointer;display:flex;align-items:center">Replace PDF<input type="file" accept="application/pdf,.pdf" onChange="{{ resume.onFile }}" style="display:none"></label>
+    </div>
+    <p style="margin:0;width:100%;font-size:12px;color:#6f7276">PDF only, up to 4 MB.</p>
+  </div>
+  </sc-if>
+
+  <sc-for list="{{ sectionCards }}" as="sc" hint-placeholder-count="3">
+    <div style="background:#141517;border:1px solid {{ sc.cardBorder }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:13px;font-weight:600">{{ sc.label }}</h2>
+        <sc-if value="{{ sc.hidden }}" hint-placeholder-val="{{ false }}"><span style="height:20px;padding:0 8px;border-radius:10px;font-size:11px;display:flex;align-items:center;background:#222428;color:#a4a6aa">Hidden on Home</span></sc-if>
+        <div style="flex:1"></div>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">saved {{ sc.when }}</span>
+      </div>
+      <input value="{{ sc.heading }}" onChange="{{ sc.onHeading }}" placeholder="Heading" style="width:100%;height:40px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:15px;font-weight:500;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+      <textarea value="{{ sc.body }}" onChange="{{ sc.onBody }}" rows="3" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;line-height:1.55;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button onClick="{{ sc.onHist }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:12.5px;cursor:pointer">{{ sc.histLabel }}</button>
+        <div style="flex:1"></div>
+        <sc-if value="{{ sc.dirty }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ sc.onRevert }}" style="height:32px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12.5px;cursor:pointer">Discard</button>
+          <button onClick="{{ sc.onSave }}" style="height:32px;padding:0 14px;border-radius:7px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:12.5px;cursor:pointer">Save</button>
+        </sc-if>
+      </div>
+      <sc-if value="{{ sc.histOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top:1px solid #1f2124;padding-top:10px;display:flex;flex-direction:column;gap:8px">
+          <sc-if value="{{ sc.noVersions }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#6f7276">No earlier versions yet.</span></sc-if>
+          <sc-for list="{{ sc.versions }}" as="v" hint-placeholder-count="1">
+            <div style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;background:#0f1012">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ v.when }}</span><span style="font-size:12.5px;color:#c9cbce;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ v.label }}</span></div>
+              <button onClick="{{ v.onRestore }}" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">Restore</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- IMAGES -->
+<sc-if value="{{ pImages }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Images</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">JPG, PNG, WebP or AVIF, up to 10 MB.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button onClick="{{ simUploadFail }}" style="border:0;background:transparent;padding:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;cursor:pointer">Simulate failed upload</button>
+      <label style="height:36px;padding:0 14px;border-radius:8px;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center">Upload images<input type="file" multiple="{{ true }}" onChange="{{ onUpload }}" style="display:none"></label>
+    </div>
+  </div>
+  <sc-if value="{{ hasUploadErrs }}" hint-placeholder-val="{{ false }}">
+    <div style="border:1px solid oklch(0.55 0.14 25);background:oklch(0.22 0.04 25);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13.5px;font-weight:600">{{ uploadErrTitle }}</span>
+        <sc-for list="{{ uploadErrs }}" as="ue" hint-placeholder-count="1">
+          <span style="font-size:13px;line-height:1.45;color:#e2c9c4"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px">{{ ue.name }}</span> — {{ ue.reason }}</span>
+        </sc-for>
+      </div>
+      <button onClick="{{ clearUploadErrs }}" style="border:0;background:transparent;padding:0;color:#e2c9c4;font-size:12.5px;cursor:pointer">Dismiss</button>
+    </div>
+  </sc-if>
+  <div style="display:grid;grid-template-columns:{{ sideColsWide }};gap:16px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="border:1.5px dashed {{ dropBorder }};background:{{ dropBg }};border-radius:12px;padding:22px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:#a4a6aa;text-align:center">
+        <span>{{ dropText }}</span>
+        <label style="color:oklch(0.86 0.19 128);cursor:pointer;text-decoration:underline">browse files<input type="file" multiple="{{ true }}" accept="image/jpeg,image/png,image/webp,image/avif" onChange="{{ onUpload }}" style="display:none"></label>
+        <span style="width:100%;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">JPG, PNG, WebP or AVIF · up to 10 MB each</span>
+      </div>
+      <sc-if value="{{ imgEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px dashed #2c2e33;border-radius:12px;padding:48px 20px;text-align:center;display:flex;flex-direction:column;gap:8px"><span style="font-size:15px;font-weight:500">No images yet</span><span style="font-size:13px;color:#8a8c90">Upload one to use it as a project cover or on your pages.</span></div>
+      </sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+        <sc-for list="{{ imgTiles }}" as="t" hint-placeholder-count="8">
+          <button onClick="{{ t.onClick }}" style="padding:0;text-align:left;border-radius:10px;overflow:hidden;cursor:pointer;background:#141517;border:1px solid {{ t.border }};box-shadow:{{ t.ring }};display:flex;flex-direction:column">
+            <div style="aspect-ratio:4/3;width:100%;background:repeating-linear-gradient(135deg,#1c1d20 0 7px,#17181b 7px 14px);display:flex;align-items:center;justify-content:center;position:relative">
+              <sc-if value="{{ t.hasSrc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;width:100%;height:100%;background-image:{{ t.bgImg }};background-size:cover;background-repeat:no-repeat;background-position:{{ t.objPos }};pointer-events:none"></span></sc-if>
+              <sc-if value="{{ t.noSrc }}" hint-placeholder-val="{{ true }}"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:#6f7276;padding:0 8px;text-align:center">{{ t.ph }}</span></sc-if>
+              <sc-if value="{{ t.noAlt }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:6px;height:18px;padding:0 6px;border-radius:9px;background:oklch(0.82 0.15 75);color:#0d0e0f;font-size:10px;font-weight:600;display:flex;align-items:center">No alt text</span></sc-if>
+            </div>
+            <div style="padding:9px 10px;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:{{ t.usageColor }}">{{ t.usage }}</span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="order:{{ imgDetailOrder }}">
+      <sc-if value="{{ noImgSel }}" hint-placeholder-val="{{ true }}">
+        <div style="border:1px dashed #2c2e33;border-radius:12px;padding:28px 18px;font-size:13px;line-height:1.5;color:#8a8c90">Select an image to edit its alt text, focal point and where it appears.</div>
+      </sc-if>
+      <sc-if value="{{ hasImgSel }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden;display:flex;flex-direction:column">
+        <div onClick="{{ im.onFocal }}" style="aspect-ratio:4/3;width:100%;position:relative;cursor:crosshair;background:repeating-linear-gradient(135deg,#1c1d20 0 8px,#17181b 8px 16px);display:flex;align-items:center;justify-content:center">
+          <sc-if value="{{ im.hasSrc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;width:100%;height:100%;background-image:{{ im.bgImg }};background-size:contain;background-repeat:no-repeat;background-position:center;pointer-events:none"></span></sc-if>
+          <sc-if value="{{ im.noSrc }}" hint-placeholder-val="{{ true }}"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ im.ph }}</span></sc-if>
+          <span style="position:absolute;left:{{ im.fx }};top:{{ im.fy }};width:22px;height:22px;border-radius:50%;border:2px solid oklch(0.86 0.19 128);box-shadow:0 0 0 3px rgba(0,0,0,.45);transform:translate(-50%,-50%);pointer-events:none"></span>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:14px;font-weight:500;overflow-wrap:anywhere">{{ im.name }}</span><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ im.meta }}</span></div>
+            <button onClick="{{ im.onClose }}" aria-label="Close" style="width:28px;height:28px;flex:none;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;cursor:pointer">×</button>
+          </div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#8a8c90">Focal point {{ im.focalText }} · click the image to move it</span>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Alt text
+            <textarea value="{{ im.alt }}" onChange="{{ im.onAlt }}" rows="2" placeholder="Describe what's in the image" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid {{ im.altBorder }};background:#0f1012;color:#ededeb;font-size:13.5px;line-height:1.5;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;color:#8a8c90">Appears in</span>
+            <sc-for list="{{ im.places }}" as="pl" hint-placeholder-count="4">
+              <button onClick="{{ pl.onToggle }}" style="display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 0;text-align:left;cursor:pointer;font-size:13px;color:#ededeb">
+                <span style="width:16px;height:16px;border-radius:4px;border:1px solid {{ pl.boxBorder }};background:{{ pl.boxBg }};color:#0d0e0f;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ pl.mark }}</span>{{ pl.label }}
+              </button>
+            </sc-for>
+            <sc-for list="{{ im.covers }}" as="cv" hint-placeholder-count="0">
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#8a8c90"><span style="width:16px;height:16px;border-radius:4px;background:#2c2e33;color:#c9cbce;font-size:11px;display:flex;align-items:center;justify-content:center">✓</span>Cover of “{{ cv.title }}”</div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #1f2124;padding-top:14px">
+            <button onClick="{{ im.onSave }}" style="height:34px;padding:0 14px;border-radius:7px;border:0;background:{{ im.saveBg }};color:{{ im.saveColor }};font-weight:600;font-size:12.5px;cursor:pointer">Save</button>
+            <label style="height:34px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;color:#c9cbce;font-size:12.5px;cursor:pointer;display:flex;align-items:center">Replace<input type="file" onChange="{{ im.onReplace }}" style="display:none"></label>
+            <div style="flex:1"></div>
+            <button onClick="{{ im.onDelete }}" style="height:34px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:oklch(0.74 0.16 25);font-size:12.5px;cursor:pointer">Delete</button>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- MESSAGES -->
+<sc-if value="{{ pMessages }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Messages</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">From the contact form. {{ retentionNote }}</p>
+    </div>
+    <input value="{{ msgQuery }}" onChange="{{ onMsgQuery }}" placeholder="Search name, email or text" style="width:100%;max-width:280px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:13.5px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ msgChips }}" as="c" hint-placeholder-count="6">
+      <button onClick="{{ c.onClick }}" style="height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;cursor:pointer;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};display:flex;align-items:center;gap:6px">{{ c.label }}<span style="opacity:.6">{{ c.count }}</span></button>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:{{ msgCols }};gap:16px;align-items:start">
+    <sc-if value="{{ showMsgList }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+      <sc-if value="{{ msgEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:48px 20px;text-align:center;display:flex;flex-direction:column;gap:8px"><span style="font-size:15px;font-weight:500">{{ msgEmptyTitle }}</span><span style="font-size:13px;color:#8a8c90;line-height:1.5">{{ msgEmptyText }}</span></div>
+      </sc-if>
+      <sc-for list="{{ msgRows }}" as="m" hint-placeholder-count="6">
+        <button onClick="{{ m.onClick }}" style="width:100%;display:flex;gap:10px;padding:12px 14px;border:0;border-top:{{ m.border }};background:{{ m.bg }};text-align:left;cursor:pointer">
+          <span style="width:7px;height:7px;border-radius:50%;background:{{ m.dot }};flex:none;margin-top:6px"></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13.5px;font-weight:{{ m.weight }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.name }}</span><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:#6f7276;white-space:nowrap">{{ m.when }}</span></span>
+            <span style="font-size:13px;color:#c9cbce;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.subject }}</span>
+            <span style="font-size:12.5px;color:#6f7276;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.snippet }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ showMsgPlaceholder }}" hint-placeholder-val="{{ true }}">
+      <div style="border:1px dashed #2c2e33;border-radius:12px;padding:48px 20px;text-align:center;font-size:13px;color:#8a8c90">Select a message to read it.</div>
+    </sc-if>
+    <sc-if value="{{ showMsgDetail }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;display:flex;flex-direction:column">
+      <div style="padding:16px 18px;border-bottom:1px solid #1f2124;display:flex;flex-direction:column;gap:12px">
+        <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}"><button onClick="{{ md.onBack }}" style="align-self:flex-start;border:0;background:transparent;padding:0;color:#8a8c90;font-size:13px;cursor:pointer">← All messages</button></sc-if>
+        <h2 style="margin:0;font-size:18px;font-weight:600;letter-spacing:-0.01em">{{ md.subject }}</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#8a8c90"><span style="color:#ededeb">{{ md.name }}</span><a href="{{ md.mailto }}">{{ md.email }}</a><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;align-self:center">{{ md.when }}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <sc-for list="{{ md.statuses }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.onClick }}" style="height:28px;padding:0 10px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:{{ c.dot }}"></span>{{ c.label }}</button>
+          </sc-for>
+          <div style="flex:1"></div>
+          <button onClick="{{ md.onArchive }}" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">{{ md.archiveLabel }}</button>
+          <button onClick="{{ md.onDelete }}" style="height:28px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:oklch(0.74 0.16 25);font-size:12px;cursor:pointer">Delete</button>
+        </div>
+      </div>
+      <div style="padding:18px;font-size:14.5px;line-height:1.65;color:#d8d9d6;white-space:pre-wrap">{{ md.body }}</div>
+      <sc-for list="{{ md.replies }}" as="r" hint-placeholder-count="0">
+        <div style="margin:0 18px 14px;padding:12px 14px;border-radius:10px;background:#0f1012;border:1px solid #1f2124;display:flex;flex-direction:column;gap:6px">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">You replied · {{ r.when }}</span>
+          <span style="font-size:13.5px;line-height:1.55;color:#c9cbce;white-space:pre-wrap">{{ r.text }}</span>
+        </div>
+      </sc-for>
+      <div style="padding:14px 18px 18px;border-top:1px solid #1f2124;display:flex;flex-direction:column;gap:10px">
+        <textarea value="{{ reply }}" onChange="{{ onReply }}" rows="4" placeholder="Write a reply. It's sent by email from hello@drumina.design." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;line-height:1.5;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+        <div style="display:flex;justify-content:flex-end"><button onClick="{{ sendReply }}" style="height:36px;padding:0 14px;border-radius:8px;border:0;background:{{ sendBg }};color:{{ sendColor }};font-weight:600;font-size:13px;cursor:pointer">Send reply</button></div>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{ pSettings }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:24px">
+  <div>
+    <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Settings</h1>
+    <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Site-wide details, menus, Google listings and sign-in security.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:{{ setCols }};gap:20px 40px;align-items:start">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+    <div style="position:sticky;top:24px;display:flex;flex-direction:column;gap:2px">
+      <sc-for list="{{ setNav }}" as="sn" hint-placeholder-count="6">
+        <button onClick="{{ sn.onClick }}" style="height:32px;padding:0 10px;border-radius:7px;border:0;border-left:2px solid {{ sn.bar }};background:{{ sn.bg }};color:{{ sn.color }};font-size:13px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px">{{ sn.label }}<sc-if value="{{ sn.warn }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:oklch(0.82 0.15 75)"></span></sc-if></button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">
+      <sc-for list="{{ setNav }}" as="sn" hint-placeholder-count="6">
+        <button onClick="{{ sn.onClick }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12.5px;white-space:nowrap;cursor:pointer">{{ sn.label }}</button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:40px;min-width:0">
+
+      <section id="set-profile" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Profile</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">Your name and title appear in the site header, the footer and Google results.</p></div>
+        <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:18px;display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+          <div style="width:56px;height:56px;border-radius:50%;background:#26282c;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;flex:none">{{ sdInitials }}</div>
+          <div style="flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Name<input value="{{ sd.name }}" onChange="{{ sf.name }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)"></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90">Title<input value="{{ sd.tagline }}" onChange="{{ sf.tagline }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)"></label>
+          </div>
+        </div>
+      </section>
+
+      <section id="set-links" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Contact links</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">Links with a value show in the footer and on the Contact page. Leave one empty to hide it.</p></div>
+        <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+          <sc-for list="{{ contactRows }}" as="cr" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:8px 14px;padding:10px 16px;border-top:{{ cr.border }};flex-wrap:wrap">
+              <span style="width:84px;font-size:13px;color:#a4a6aa">{{ cr.label }}</span>
+              <input value="{{ cr.value }}" onChange="{{ cr.onChange }}" placeholder="{{ cr.placeholder }}" style="flex:1 1 200px;min-width:0;height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+              <span style="width:52px;text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:{{ cr.stateColor }}">{{ cr.state }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section id="set-menu" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Main menu</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">Rename, reorder or hide the links in your site header.</p></div>
+        <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:#6f7276">Header preview</span>
+            <div style="border-radius:9px;background:#f3f2ee;color:#151515;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap">
+              <span style="font-size:13.5px;font-weight:600;letter-spacing:-0.01em">{{ sd.name }}</span>
+              <div style="display:flex;gap:16px;flex-wrap:wrap">
+                <sc-for list="{{ menuPreview }}" as="mp" hint-placeholder-count="5"><span style="font-size:12.5px;color:#3a3a3a">{{ mp.label }}</span></sc-for>
+              </div>
+            </div>
+          </div>
+          <sc-for list="{{ menuRows }}" as="mr" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #1f2124;flex-wrap:wrap">
+              <div style="display:flex;gap:4px">
+                <button onClick="{{ mr.onUp }}" aria-label="Move up" style="width:26px;height:26px;border-radius:5px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ mr.upOp }}">▲</button>
+                <button onClick="{{ mr.onDown }}" aria-label="Move down" style="width:26px;height:26px;border-radius:5px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:10px;cursor:pointer;opacity:{{ mr.downOp }}">▼</button>
+              </div>
+              <input value="{{ mr.label }}" onChange="{{ mr.onLabel }}" style="flex:1 1 120px;min-width:0;height:32px;padding:0 10px;border-radius:7px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:13.5px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;width:92px">{{ mr.href }}</span>
+              <button onClick="{{ mr.onToggle }}" style="width:38px;height:22px;border-radius:11px;border:0;padding:0;background:{{ mr.tgBg }};cursor:pointer;display:flex;align-items:center;flex:none"><span style="width:18px;height:18px;border-radius:50%;background:#0d0e0f;margin-left:{{ mr.tgKnob }}"></span></button>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section id="set-seo" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Google listings</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">The title and description Google shows for each page. Aim for under 60 and 160 characters.</p></div>
+        <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:{{ seoCols }}">
+          <div style="display:flex;flex-direction:column;padding:8px;gap:2px;border-right:{{ seoBR }};border-bottom:{{ seoBB }}">
+            <sc-for list="{{ seoList }}" as="sl" hint-placeholder-count="6">
+              <button onClick="{{ sl.onClick }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;border:0;background:{{ sl.bg }};text-align:left;cursor:pointer">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ sl.dot }};flex:none"></span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13px;color:{{ sl.color }}">{{ sl.label }}</span><span style="font-size:11px;color:#6f7276">{{ sl.status }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90"><span style="display:flex;justify-content:space-between">Title<span style="font-family:'Geist Mono',ui-monospace,monospace;color:{{ seo.titleColor }}">{{ seo.titleCount }}</span></span>
+              <input value="{{ seo.title }}" onChange="{{ seo.onTitle }}" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#8a8c90"><span style="display:flex;justify-content:space-between">Description<span style="font-family:'Geist Mono',ui-monospace,monospace;color:{{ seo.descColor }}">{{ seo.descCount }}</span></span>
+              <textarea value="{{ seo.desc }}" onChange="{{ seo.onDesc }}" rows="3" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:14px;line-height:1.5;outline:none;resize:vertical" style-focus="border-color:oklch(0.86 0.19 128)"></textarea>
+            </label>
+            <div style="border-radius:10px;background:#f3f2ee;padding:14px 16px;display:flex;flex-direction:column;gap:3px">
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:#7a7a7a;margin-bottom:6px">Search result preview</span>
+              <span style="font-size:12px;color:#4d5156">{{ seo.url }}</span>
+              <span style="font-size:18px;color:#1a0dab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ seo.titleShown }}</span>
+              <span style="font-size:13px;line-height:1.5;color:#4d5156">{{ seo.descShown }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="set-messages" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Messages</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">How long contact form messages are kept.</p></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+          <sc-for list="{{ retentionOpts }}" as="r" hint-placeholder-count="4">
+            <button onClick="{{ r.onClick }}" style="padding:14px;border-radius:12px;border:1px solid {{ r.border }};background:{{ r.bg }};text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px">
+              <span style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:#ededeb"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid {{ r.ring }};display:flex;align-items:center;justify-content:center;flex:none"><span style="width:6px;height:6px;border-radius:50%;background:{{ r.dot }}"></span></span>{{ r.label }}</span>
+              <span style="font-size:12px;color:#8a8c90;line-height:1.4">{{ r.sub }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ retentionWarn }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;font-size:13px;line-height:1.5;color:oklch(0.82 0.15 75)">Older messages will be deleted for good. They skip the Trash and can’t be restored.</p>
+        </sc-if>
+      </section>
+
+      <section id="set-security" style="display:flex;flex-direction:column;gap:12px">
+        <div><h2 style="margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em">Security</h2><p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#8a8c90">Sign-in protection for the owner account. These are set in code and can’t be changed here.</p></div>
+        <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+          <div style="padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:36px;height:36px;border-radius:9px;background:oklch(0.86 0.19 128 / 0.12);border:1px solid oklch(0.86 0.19 128 / 0.35);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:oklch(0.86 0.19 128)">2FA</div>
+              <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:500">Authenticator app <span style="color:oklch(0.86 0.19 128);font-weight:400">· On</span></span><span style="font-size:12px;color:#8a8c90">{{ twofaMeta }}</span></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button onClick="{{ tfNewCodes }}" style="height:32px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:12.5px;cursor:pointer">New backup codes</button>
+              <button onClick="{{ tfSetup }}" style="height:32px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:12.5px;cursor:pointer">Set up again</button>
+            </div>
+          </div>
+          <sc-for list="{{ secRows }}" as="sr" hint-placeholder-count="6">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;padding:12px 16px;border-top:{{ sr.border }};flex-wrap:wrap">
+              <span style="font-size:13px;color:#a4a6aa">{{ sr.label }}</span>
+              <span style="font-size:13px;color:{{ sr.color }};text-align:right">{{ sr.value }}</span>
+            </div>
+          </sc-for>
+          <div style="padding:12px 16px;border-top:1px solid #1f2124;background:#0f1012;font-size:12.5px;line-height:1.55;color:#8a8c90">There’s no password reset page. To reset, delete the admin account and run <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#c9cbce">scripts/create-admin.ts</span> again. Keep <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#c9cbce">ADMIN_ENCRYPTION_KEY</span> unchanged or the code step stops working.</div>
+        </div>
+      </section>
+
+      <sc-if value="{{ sDirty }}" hint-placeholder-val="{{ false }}">
+      <div style="position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 10px 16px;border-radius:12px;background:#ededeb;color:#0d0e0f;box-shadow:0 12px 40px rgba(0,0,0,.55)">
+        <span style="flex:1 1 160px;font-size:13.5px;font-weight:500">{{ sDirtyText }}</span>
+        <button onClick="{{ discardSettings }}" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(0,0,0,.18);background:transparent;color:#0d0e0f;font-size:13px;cursor:pointer">Discard</button>
+        <button onClick="{{ saveSettings }}" style="height:34px;padding:0 14px;border-radius:8px;border:0;background:#0d0e0f;color:#ededeb;font-weight:600;font-size:13px;cursor:pointer">Save changes</button>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ACTIVITY -->
+<sc-if value="{{ pActivity }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Activity</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Every change and sign-in, grouped by day.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:12px;color:#8a8c90">Last sign-in</span>
+      <span style="font-size:22px;font-weight:500;letter-spacing:-0.02em">{{ actSum.lastSignin }}</span>
+      <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;line-height:1.5">{{ actSum.lastSigninMeta }}</span>
+    </div>
+    <div style="background:#141517;border:1px solid {{ actSum.failBorder }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:12px;color:#8a8c90">Failed sign-ins · last 24h</span>
+      <span style="font-size:22px;font-weight:500;letter-spacing:-0.02em;color:{{ actSum.failColor }}">{{ actSum.fails }}</span>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px">
+        <sc-for list="{{ actSum.failBars }}" as="b" hint-placeholder-count="5"><span style="height:4px;border-radius:2px;background:{{ b.bg }}"></span></sc-for>
+      </div>
+      <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">5 in 15 min locks the IP out</span>
+    </div>
+    <div style="background:#141517;border:1px solid #25272b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:12px;color:#8a8c90">Last backup</span>
+      <span style="font-size:22px;font-weight:500;letter-spacing:-0.02em">{{ actSum.lastBackup }}</span>
+      <button onClick="{{ downloadBackup }}" style="align-self:flex-start;height:30px;padding:0 12px;border-radius:7px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:12px;cursor:pointer;margin-top:2px">Download JSON backup</button>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <sc-for list="{{ actChips }}" as="c" hint-placeholder-count="4">
+        <button onClick="{{ c.onClick }}" style="height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;cursor:pointer;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:{{ c.dot }}"></span>{{ c.label }}<span style="opacity:.6">{{ c.count }}</span></button>
+      </sc-for>
+    </div>
+    <input value="{{ actQuery }}" onChange="{{ onActQuery }}" placeholder="Search the log" style="width:100%;max-width:240px;height:34px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:#0f1012;color:#ededeb;font-size:13px;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+  </div>
+
+  <sc-if value="{{ actEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="border:1px dashed #2c2e33;border-radius:12px;padding:48px 20px;text-align:center;display:flex;flex-direction:column;gap:8px"><span style="font-size:15px;font-weight:500">Nothing in the log</span><span style="font-size:13px;color:#8a8c90">No entries match this filter.</span></div>
+  </sc-if>
+
+  <div style="display:flex;flex-direction:column;gap:28px">
+    <sc-for list="{{ actGroups }}" as="g" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:{{ actDayCols }};gap:10px 24px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:2px;padding-top:2px">
+          <span style="font-size:14px;font-weight:600">{{ g.label }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ g.sub }}</span>
+        </div>
+        <div style="border-left:1px solid #25272b;margin-left:4px;display:flex;flex-direction:column">
+          <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
+            <div style="position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 18px 22px">
+              <span style="position:absolute;left:-5px;top:4px;width:9px;height:9px;border-radius:50%;background:{{ a.dot }};box-shadow:0 0 0 3px #0d0e0f"></span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#6f7276;width:40px;flex:none;padding-top:1px">{{ a.time }}</span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-size:13.5px;line-height:1.45;color:{{ a.color }}">{{ a.text }}</span>
+                  <sc-if value="{{ a.hasLink }}" hint-placeholder-val="{{ false }}"><button onClick="{{ a.onLink }}" style="border:0;background:transparent;padding:0;color:#8a8c90;font-size:12px;cursor:pointer" style-hover="color:oklch(0.86 0.19 128)">{{ a.linkLabel }} →</button></sc-if>
+                </div>
+                <sc-if value="{{ a.hasMeta }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ a.meta }}</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- TRASH -->
+<sc-if value="{{ pTrash }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <h1 style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Trash</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:#8a8c90">Deleted projects, images and messages stay here for 30 days.</p>
+    </div>
+    <sc-if value="{{ hasTrash }}" hint-placeholder-val="{{ true }}"><button onClick="{{ emptyTrash }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:oklch(0.74 0.16 25);font-size:13px;cursor:pointer">Empty trash</button></sc-if>
+  </div>
+  <div style="background:#141517;border:1px solid #25272b;border-radius:12px;overflow:hidden">
+    <sc-if value="{{ trashEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:56px 20px;text-align:center;display:flex;flex-direction:column;gap:8px"><span style="font-size:15px;font-weight:500">Trash is empty</span><span style="font-size:13px;color:#8a8c90">Anything you delete shows up here first.</span></div>
+    </sc-if>
+    <sc-for list="{{ trashRows }}" as="t" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;gap:12px 16px;padding:12px 16px;border-top:{{ t.border }};flex-wrap:wrap">
+        <span style="height:20px;padding:0 8px;border-radius:10px;font-size:11px;display:flex;align-items:center;background:#222428;color:#a4a6aa;width:72px;justify-content:center">{{ t.kind }}</span>
+        <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:{{ t.leftColor }}">Deleted {{ t.when }} · {{ t.left }}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onClick="{{ t.onRestore }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:12px;cursor:pointer">Restore</button>
+          <button onClick="{{ t.onPurge }}" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:oklch(0.74 0.16 25);font-size:12px;cursor:pointer">Delete forever</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+    </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(5,5,6,.6);z-index:40">
+    <div onClick="{{ stop }}" style="width:280px;max-width:85%;height:100%;background:#0f1012;border-right:1px solid #25272b;display:flex;flex-direction:column;padding:12px;gap:2px;overflow:auto">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 4px 16px 8px">
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:22px;height:22px;border-radius:6px;background:oklch(0.86 0.19 128)"></div><span style="font-size:13px;font-weight:600">{{ siteName }}</span></div>
+        <button onClick="{{ closeDrawer }}" aria-label="Close menu" style="width:44px;height:44px;border:0;background:transparent;color:#c9cbce;font-size:22px;cursor:pointer">×</button>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:16px">
+      <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="padding:0 10px 6px;font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#55585c">{{ g.label }}</span>
+          <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+            <button onClick="{{ n.onClick }}" style="position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 10px;border-radius:7px;border:0;background:{{ n.bg }};color:{{ n.color }};font-size:15px;text-align:left;cursor:pointer">
+              <span style="position:absolute;left:-12px;top:9px;bottom:9px;width:2px;border-radius:0 2px 2px 0;background:{{ n.bar }}"></span>
+              <span style="width:6px;height:6px;border-radius:2px;background:{{ n.mark }};flex:none"></span>
+              <span style="flex:1">{{ n.label }}</span>
+              <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:{{ n.badgeBg }};color:{{ n.badgeColor }};font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+      <div style="flex:1;min-height:20px"></div>
+      <div style="border-top:1px solid #1f2124;padding:14px 8px 4px;display:flex;flex-direction:column;gap:12px">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">druminaa · owner</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button onClick="{{ signOut }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:13px;cursor:pointer">Sign out</button>
+          <button onClick="{{ simTimeout }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:13px;cursor:pointer">Simulate timeout</button>
+        </div>
+        <button onClick="{{ resetDemo }}" style="border:0;background:transparent;padding:0;text-align:left;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;cursor:pointer">Reset demo data</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeModal }}" style="position:absolute;inset:0;background:rgba(5,5,6,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="width:100%;max-width:{{ modalW }};max-height:100%;overflow:auto;background:#141517;border:1px solid #2c2e33;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)">
+    <sc-if value="{{ mConfirm }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:22px;display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:18px;font-weight:600;letter-spacing:-0.01em">{{ modal.title }}</h2>
+      <p style="margin:0;font-size:14px;line-height:1.55;color:#a4a6aa">{{ modal.body }}</p>
+      <sc-for list="{{ modal.items }}" as="it" hint-placeholder-count="0">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#c9cbce;padding:6px 10px;border-radius:6px;background:#0f1012">{{ it.text }}</span>
+      </sc-for>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <sc-if value="{{ modal.hasCancel }}" hint-placeholder-val="{{ true }}"><button onClick="{{ closeModal }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">Cancel</button></sc-if>
+        <button onClick="{{ modal.onConfirm }}" style="height:38px;padding:0 14px;border-radius:8px;border:0;background:{{ modal.btnBg }};color:{{ modal.btnColor }};font-weight:600;font-size:13px;cursor:pointer">{{ modal.label }}</button>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ mTwofa }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:22px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">{{ tf.stepText }}</span>
+          <button onClick="{{ closeModal }}" aria-label="Close" style="width:28px;height:28px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;cursor:pointer">×</button>
+        </div>
+        <sc-if value="{{ tf.showBars }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"><sc-for list="{{ tf.bars }}" as="b" hint-placeholder-count="3"><span style="height:3px;border-radius:2px;background:{{ b.bg }}"></span></sc-for></div>
+        </sc-if>
+        <h2 style="margin:4px 0 0;font-size:19px;font-weight:600;letter-spacing:-0.01em">{{ tf.title }}</h2>
+      </div>
+
+      <sc-if value="{{ tf.s1 }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#a4a6aa">Scan this code with your authenticator app, such as 1Password, Google Authenticator or Authy.</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+          <div style="width:176px;height:176px;padding:12px;background:#ffffff;border-radius:10px;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);flex:none">
+            <sc-for list="{{ tf.qr }}" as="q" hint-placeholder-count="0"><span style="background:{{ q.bg }}"></span></sc-for>
+          </div>
+          <div style="flex:1 1 180px;display:flex;flex-direction:column;gap:8px;min-width:0">
+            <span style="font-size:12.5px;color:#8a8c90">Can’t scan it? Enter this key instead:</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;letter-spacing:0.06em;color:#ededeb;overflow-wrap:anywhere">{{ tf.secret }}</span>
+            <button onClick="{{ tf.onCopyKey }}" style="align-self:flex-start;height:30px;padding:0 10px;border-radius:6px;border:1px solid #2c2e33;background:transparent;color:#c9cbce;font-size:12px;cursor:pointer">{{ tf.copyKeyLabel }}</button>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276;line-height:1.5">Account druminaa · Issuer drumina.design · 6 digits · 30 s</span>
+          </div>
+        </div>
+        <sc-if value="{{ tf.replacing }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;font-size:13px;line-height:1.5;color:oklch(0.82 0.15 75)">Your current authenticator keeps working until you finish. After that, only the new one does.</p>
+        </sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button onClick="{{ closeModal }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">Cancel</button>
+          <button onClick="{{ tf.next }}" style="height:38px;padding:0 16px;border-radius:8px;border:0;background:oklch(0.86 0.19 128);color:#0d0e0f;font-weight:600;font-size:13px;cursor:pointer">I’ve added it</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ tf.s2 }}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{ tf.verify }}" style="display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#a4a6aa">Enter the 6-digit code your app now shows for drumina.design.</p>
+        <input value="{{ tf.code }}" onChange="{{ tf.onCode }}" maxLength="6" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus="{{ true }}" style="width:100%;height:56px;padding:0 16px;border-radius:8px;border:1px solid {{ tf.codeBorder }};background:#0f1012;color:#ededeb;font-family:'Geist Mono',ui-monospace,monospace;font-size:26px;letter-spacing:0.4em;outline:none" style-focus="border-color:oklch(0.86 0.19 128)">
+        <sc-if value="{{ tf.hasErr }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:13px;color:oklch(0.74 0.16 25)">{{ tf.err }}</p></sc-if>
+        <sc-if value="{{ hints }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6f7276">Demo: any 6 digits work, 000000 fails.</p></sc-if>
+        <div style="display:flex;justify-content:space-between;gap:8px">
+          <button type="button" onClick="{{ tf.back }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:13px;cursor:pointer">Back</button>
+          <button type="submit" style="height:38px;padding:0 16px;border-radius:8px;border:0;background:{{ tf.verifyBg }};color:{{ tf.verifyColor }};font-weight:600;font-size:13px;cursor:pointer">Verify</button>
+        </div>
+      </form>
+      </sc-if>
+
+      <sc-if value="{{ tf.s3 }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#a4a6aa">Use one of these if you lose your phone. Each code works once. They won’t be shown again{{ tf.replaceNote }}</p>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px;border-radius:10px;background:#0f1012;border:1px solid #1f2124">
+          <sc-for list="{{ tf.codes }}" as="c" hint-placeholder-count="10"><span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:14px;letter-spacing:0.04em;padding:6px 8px;text-align:center;color:#ededeb">{{ c.text }}</span></sc-for>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button onClick="{{ tf.onCopyCodes }}" style="height:32px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:12.5px;cursor:pointer">{{ tf.copyCodesLabel }}</button>
+          <button onClick="{{ tf.onDownload }}" style="height:32px;padding:0 12px;border-radius:7px;border:1px solid #2c2e33;background:transparent;color:#ededeb;font-size:12.5px;cursor:pointer">Download .txt</button>
+        </div>
+        <button onClick="{{ tf.toggleSaved }}" style="display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 0;text-align:left;cursor:pointer;font-size:13.5px;color:#ededeb">
+          <span style="width:18px;height:18px;border-radius:4px;border:1px solid {{ tf.boxBorder }};background:{{ tf.boxBg }};color:#0d0e0f;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ tf.mark }}</span>I’ve saved these codes somewhere safe
+        </button>
+        <div style="display:flex;justify-content:flex-end">
+          <button onClick="{{ tf.done }}" style="height:38px;padding:0 16px;border-radius:8px;border:0;background:{{ tf.doneBg }};color:{{ tf.doneColor }};font-weight:600;font-size:13px;cursor:pointer">{{ tf.doneLabel }}</button>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+    </sc-if>
+    <sc-if value="{{ mPreview }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:{{ pv.bannerBg }};color:#0d0e0f;font-size:12.5px;font-weight:500">
+        <span>{{ pv.banner }}</span>
+        <button onClick="{{ closeModal }}" style="border:0;background:transparent;color:#0d0e0f;font-size:13px;font-weight:600;cursor:pointer">Close</button>
+      </div>
+      <div style="padding:28px clamp(18px,5vw,40px) 36px;display:flex;flex-direction:column;gap:16px;background:#f3f2ee;color:#151515">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#6b6b6b">drumina.design/work/{{ pv.slug }}</span>
+        <h1 style="margin:0;font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-0.03em;line-height:1.05">{{ pv.title }}</h1>
+        <span style="font-size:13px;color:#6b6b6b">{{ pv.role }} · {{ pv.year }} · {{ pv.tags }}</span>
+        <div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(135deg,#e6e4de 0 8px,#ecebe6 8px 16px);display:flex;align-items:center;justify-content:center;position:relative">
+          <sc-if value="{{ pv.hasSrc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;width:100%;height:100%;background-image:{{ pv.bgImg }};background-size:cover;background-repeat:no-repeat;background-position:center;pointer-events:none"></span></sc-if>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#8a8a8a">{{ pv.cover }}</span>
+        </div>
+        <p style="margin:0;font-size:18px;line-height:1.5">{{ pv.summary }}</p>
+        <p style="margin:0;font-size:15px;line-height:1.7;color:#3a3a3a;white-space:pre-wrap">{{ pv.body }}</p>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:10px;background:#ededeb;color:#0d0e0f;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);width:max-content;max-width:calc(100% - 32px)">
+  <span style="width:7px;height:7px;border-radius:50%;background:{{ toast.dot }};flex:none"></span>
+  <span style="line-height:1.4">{{ toast.text }}</span>
+  <sc-if value="{{ toast.hasUndo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toast.onUndo }}" style="border:0;background:transparent;padding:0 2px;font-weight:600;cursor:pointer;color:#0d0e0f;text-decoration:underline">Undo</button></sc-if>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;viewport&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'desktop'|'mobile'&quot;},&quot;showHints&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = this.init();
+
+  init() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('pa-admin-v1') || 'null'); } catch (e) {}
+    const base = { auth: 'login', page: 'dashboard', data: this.seed(), loginId: 'druminaa', pw: '', fails: 0, loginErr: '', otp: '', useBackup: false, otpErr: '', projFilter: 'all', editId: null, edit: null, textPage: 'Home', textDrafts: {}, openHist: null, imgSel: null, imgDraft: null, uploadErrs: [], msgFilter: 'all', msgQuery: '', msgSel: null, reply: '', sDraft: null, seoPage: 'Home', actFilter: 'all', modal: null, toast: null, drawer: false, narrow: typeof window !== 'undefined' && window.innerWidth < 820 };
+    if (saved && saved.v === 1 && saved.data) Object.assign(base, { auth: saved.auth, page: saved.page === 'project-edit' ? 'projects' : saved.page, data: saved.data, fails: saved.fails || 0 });
+    return base;
+  }
+
+  seed() {
+    const n = Date.now(), D = 864e5, H = 36e5;
+    const P = (id, title, slug, year, role, summary, body, tags, status, featured, cover, ago) => ({ id, title, slug, year, role, summary, body, tags, status, featured, cover, updated: n - ago, versions: [] });
+    const projects = [
+      P('p1', 'Ledger', 'ledger', '2026', 'Lead product designer', 'Redesigning a small-business banking app around cash flow instead of accounts.', 'Ledger’s customers kept three spreadsheets open next to the app. We interviewed 24 owners, rebuilt the home screen around money in and money out, and cut support tickets about balances by 41%.', 'Fintech, Mobile, Research', 'published', true, 'i1', 2 * D),
+      P('p2', 'Fieldnotes', 'fieldnotes', '2025', 'Product designer', 'A research repository that turns interview notes into searchable evidence.', 'Researchers at Fieldwork Labs tagged notes in five different tools. Fieldnotes gave them one place to clip quotes, link them to themes and share them with product teams.', 'Research ops, Web app', 'published', false, 'i2', 12 * D),
+      P('p3', 'Atlas design system', 'atlas', '2024', 'Design systems lead', 'Tokens, components and docs shared by four product teams.', 'Atlas replaced three drifting UI kits. I set up the token pipeline, wrote contribution guidelines and ran office hours until teams could ship components without me.', 'Design systems, Tokens', 'published', true, 'i3', 30 * D),
+      P('p4', 'Harbor', 'harbor', '2026', 'Product designer', 'A live dashboard for tracking container moves across a port.', 'Work in progress. Harbor shows dispatchers where every container is and what is blocking it, on a single map.', 'Logistics, Dashboard', 'draft', false, 'i4', 5 * H),
+      P('p5', 'Night Market', 'night-market', '2025', 'Brand designer', 'Identity and signage for a weekly street food market.', 'Logo, poster system and wayfinding for a market that runs every Friday from 6pm.', 'Branding, Print', 'draft', false, 'i6', 3 * D)
+    ];
+    projects.forEach(p => { p.versions = [{ at: p.updated - 4 * D, snap: { ...this.pf(p), summary: p.summary.replace(/\.$/, '') + ', first pass.' } }]; });
+    const I = (id, name, size, dims, alt, places, fx, fy, ago) => ({ id, name, size, dims, alt, places, focal: { x: fx, y: fy }, src: null, at: n - ago });
+    const images = [
+      I('i1', 'ledger-cover.jpg', 1820000, '2400 × 1600', 'Three Ledger app screens showing weekly cash flow', [], 50, 40, 40 * D),
+      I('i2', 'fieldnotes-cover.png', 2410000, '2800 × 1800', 'Fieldnotes board with interview quotes grouped by theme', [], 50, 50, 60 * D),
+      I('i3', 'atlas-tokens.webp', 860000, '2000 × 1400', 'Grid of Atlas color and spacing tokens', [], 50, 50, 90 * D),
+      I('i4', 'harbor-dashboard.png', 3120000, '3200 × 2000', '', [], 35, 45, 6 * H),
+      I('i5', 'portrait-2026.jpg', 1240000, '1600 × 2000', 'Drumina standing in a bright studio, smiling', ['About portrait', 'Social share image'], 50, 30, 20 * D),
+      I('i6', 'night-market-poster.avif', 640000, '1800 × 2400', 'Night Market poster with hand-lettered logo', [], 50, 50, 15 * D),
+      I('i7', 'studio-desk.jpg', 2930000, '3000 × 2000', 'Desk with a sketchbook, laptop and coffee', ['Home hero'], 60, 55, 50 * D),
+      I('i8', 'sketchbook-scan.jpg', 4630000, '4000 × 3000', '', [], 50, 50, 2 * D)
+    ];
+    const M = (id, name, email, subject, body, status, ago, archived) => ({ id, name, email, subject, body, status, at: n - ago, archived: !!archived, replies: [] });
+    const messages = [
+      M('m1', 'Priya Raman', 'priya@northwind.co', 'Product design contract for Q1', 'Hi Drumina,\n\nWe’re rebuilding our merchant onboarding and need a senior designer for about 12 weeks starting in January. Your Ledger case study is very close to what we’re dealing with. Would you have time for a call next week?\n\nPriya', 'new', 2 * H),
+      M('m2', 'Tomás Ferreira', 'hello@ferreira.studio', 'Loved the Atlas case study', 'Really clear write-up of how you got teams to contribute. Did you use a token build tool or roll your own? We’re about to start the same thing.', 'new', 5 * H),
+      M('m3', 'Hannah Okafor', 'hannah.okafor@lumen.health', 'Design lead role at Lumen', 'I lead product at Lumen Health. We’re hiring our first design lead and your name came up twice this month. Open to a conversation?', 'new', 26 * H),
+      M('m4', 'Jules Martin', 'jules@getsprout.app', 'Quick question about Ledger', 'How did you recruit the 24 business owners for interviews? We’re struggling to get past 5.', 'replied', 2 * D),
+      M('m5', 'Daniel Cho', 'dcho@meridianbank.com', 'Follow-up: onboarding audit', 'Thanks for the audit deck. Leadership signed off on phase two. Can you send a revised estimate by Friday?', 'client', 4 * D),
+      M('m6', 'Growth Team', 'rank@seo-boost.biz', 'Get your site to page 1 on Google', 'We noticed your website is not ranking. Our experts can guarantee page 1 results in 30 days.', 'spam', 5 * D),
+      M('m7', 'Amara Nwosu', 'amara@kiln.coffee', 'Brand refresh for Kiln', 'We loved Night Market. We have three cafés and a roastery and need a refresh before spring. Budget is flexible.', 'client', 9 * D),
+      M('m8', 'Leo Brandt', 'leo.brandt@gmail.com', 'Portfolio feedback', 'Not a request, just wanted to say the site is lovely and loads really fast on my phone.', 'replied', 14 * D, true),
+      M('m9', 'Partnerships', 'deals@coinvault.io', 'Exclusive partnership opportunity', 'Promote our token to your audience and earn 20% commission on every signup.', 'spam', 20 * D, true)
+    ];
+    const S = (id, page, label, heading, body, order, visible, ago) => ({ id, page, label, heading, body, order, visible: visible !== false, updated: n - (ago || 10 * D), versions: [] });
+    const sections = [
+      S('home-hero', 'Home', 'Hero', 'Product designer building calm software for complicated work', 'I help teams in finance, logistics and research turn messy workflows into tools people trust.', 0, true, 3 * D),
+      S('home-intro', 'Home', 'Intro', 'Hi, I’m Drumina', 'Eight years designing products, the last four leading design on B2B tools.', 1),
+      S('home-work', 'Home', 'Selected work', 'Selected work', 'Five projects from the last four years.', 2),
+      S('home-services', 'Home', 'Services', 'How I can help', 'Product strategy, interaction design, design systems and research.', 3),
+      S('home-testimonials', 'Home', 'Testimonials', 'Kind words', '“Drumina made a hard problem feel simple.” — Daniel Cho, Meridian Bank', 4, false),
+      S('home-cta', 'Home', 'Contact call-out', 'Have a project in mind?', 'I’m booking work from February 2027.', 5),
+      S('about-bio', 'About', 'Bio', 'About me', 'I’m a product designer based in Lisbon. Before design I studied cognitive science, which is why I still start every project with interviews.', 0),
+      S('about-approach', 'About', 'Approach', 'How I work', 'Small steps, real users early, and writing things down.', 1),
+      S('about-clients', 'About', 'Clients', 'Teams I’ve worked with', 'Meridian Bank, Fieldwork Labs, Kiln Coffee, Northwind', 2),
+      S('exp-1', 'Experience', 'Meridian Bank', 'Senior Product Designer · 2023–now', 'Lead designer on business banking. Grew the team from two to five.', 0),
+      S('exp-2', 'Experience', 'Fieldwork Labs', 'Product Designer · 2020–2023', 'Designed Fieldnotes and ran the research ops program.', 1),
+      S('exp-3', 'Experience', 'Freelance', 'Designer · 2017–2020', 'Brand and web work for small businesses.', 2),
+      S('resume-intro', 'Résumé', 'Intro', 'Résumé', 'A one-page summary. Download the PDF for the full version.', 0),
+      S('contact-heading', 'Contact', 'Heading', 'Let’s talk', 'Tell me a bit about your project and timeline. I reply within two working days.', 0),
+      S('contact-availability', 'Contact', 'Availability', 'Availability', 'Booking from February 2027.', 1)
+    ];
+    sections[0].versions = [{ at: n - 9 * D, snap: { heading: 'Product designer for complicated work', body: 'I design tools for finance, logistics and research teams.' } }];
+    const settings = { name: 'Drumina A.', tagline: 'Product designer', email: 'hello@drumina.design', linkedin: 'linkedin.com/in/drumina', github: 'github.com/druminaa', dribbble: '', menu: [{ label: 'Work', href: '/#work', visible: true }, { label: 'About', href: '/about', visible: true }, { label: 'Experience', href: '/experience', visible: true }, { label: 'Résumé', href: '/resume', visible: true }, { label: 'Contact', href: '/contact', visible: true }], seo: { Home: { title: 'Drumina A. — Product designer', desc: 'Product designer building calm software for finance, logistics and research teams.' }, About: { title: 'About — Drumina A.', desc: 'Background, approach and the teams I’ve worked with.' }, Projects: { title: 'Work — Drumina A.', desc: 'Case studies in product design, research and design systems.' }, Experience: { title: 'Experience — Drumina A.', desc: '' }, 'Résumé': { title: 'Résumé — Drumina A.', desc: 'Download a PDF résumé.' }, Contact: { title: 'Contact — Drumina A.', desc: 'Start a project or say hello.' } }, retention: 'forever' };
+    const A = (ago, kind, text, meta) => ({ id: 'a' + ago, at: n - ago, kind, text, meta: meta || '' });
+    const activity = [
+      A(5 * H, 'change', 'Saved draft “Harbor”'),
+      A(6 * H, 'change', 'Uploaded harbor-dashboard.png'),
+      A(7 * H, 'signin', 'Signed in', '203.0.113.24 · Chrome on macOS'),
+      A(2 * D, 'change', 'Published changes to “Ledger”'),
+      A(2 * D + H, 'alert', 'Failed sign-in attempt', '198.51.100.7 · wrong password'),
+      A(3 * D, 'change', 'Edited Home › Hero'),
+      A(3 * D + 2 * H, 'signin', 'Signed in', '203.0.113.24 · Safari on iPhone'),
+      A(12 * D, 'change', 'Published “Fieldnotes”'),
+      A(30 * D, 'change', 'Published “Atlas design system”')
+    ];
+    const trash = [
+      { id: 't1', kind: 'Project', name: 'Kiosk prototype', at: n - 26 * D, payload: P('p6', 'Kiosk prototype', 'kiosk', '2022', 'Designer', 'Self-checkout kiosk for an independent bookshop.', 'An early project, removed from the site.', 'Hardware, Retail', 'draft', false, null, 60 * D) },
+      { id: 't2', kind: 'Image', name: 'ledger-cover-old.jpg', at: n - 3 * D, payload: I('i9', 'ledger-cover-old.jpg', 1500000, '2400 × 1600', 'Old Ledger cover', [], 50, 50, 80 * D) },
+      { id: 't3', kind: 'Message', name: 'Design Weekly #212', at: n - 12 * D, payload: M('m10', 'Design Weekly', 'news@designweekly.io', 'Design Weekly #212', 'This week: motion in product UI, and a new type foundry.', 'spam', 13 * D) }
+    ];
+    return { projects, images, messages, sections, settings, activity, trash, backupLeft: 8, resume: { name: 'Drumina-A-Resume-2026.pdf', size: 212000, at: n - 30 * D } };
+  }
+
+  pf(p) { return { title: p.title, slug: p.slug, year: p.year, role: p.role, summary: p.summary, body: p.body, tags: p.tags, featured: p.featured, cover: p.cover }; }
+  uid() { return Math.random().toString(36).slice(2, 9); }
+  rel(ts) {
+    const d = Date.now() - ts, m = 6e4, h = 36e5, D = 864e5;
+    if (d < m) return 'just now';
+    if (d < h) return Math.floor(d / m) + 'm ago';
+    if (d < D) return Math.floor(d / h) + 'h ago';
+    if (d < 7 * D) return Math.floor(d / D) + 'd ago';
+    return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+  size(b) { return b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'; }
+  chip(on) { return { bg: on ? '#ededeb' : 'transparent', color: on ? '#0d0e0f' : '#c9cbce', border: on ? '#ededeb' : '#2c2e33' }; }
+  tg(on) { return { tgBg: on ? 'oklch(0.86 0.19 128)' : '#2c2e33', tgKnob: on ? '18px' : '2px' }; }
+  st(status) { return status === 'published' ? { statusLabel: 'Published', stBg: 'oklch(0.86 0.19 128 / 0.14)', stColor: 'oklch(0.86 0.19 128)' } : { statusLabel: 'Draft', stBg: '#222428', stColor: '#a4a6aa' }; }
+
+  openTf(mode) {
+    const B = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', r = n => Array.from({ length: n }, () => B[Math.floor(Math.random() * 32)]).join('');
+    const secret = r(16).match(/.{4}/g).join(' ');
+    const codes = Array.from({ length: 10 }, () => (r(4) + '-' + r(4)).toLowerCase());
+    this.setState({ tf: { mode, step: mode === 'setup' ? 1 : 3, secret, codes, code: '', err: '', saved: false } });
+  }
+  qrCells(seed) {
+    let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const N = 21, out = [];
+    const finder = (x, y) => { for (const [fx, fy] of [[0, 0], [14, 0], [0, 14]]) { const dx = x - fx, dy = y - fy; if (dx >= -1 && dx <= 7 && dy >= -1 && dy <= 7) { if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return 0; return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)) ? 1 : 0; } } return -1; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const f = finder(x, y); out.push(f === -1 ? (x === 6 || y === 6 ? (x + y) % 2 === 0 : rnd() > 0.52) : !!f); }
+    return out;
+  }
+  mainRef = el => { this._main = el; };
+  onMainScroll = () => {
+    if (this.state.page !== 'settings' || !this._main || this._scrolling) return;
+    const top = this._main.getBoundingClientRect().top + 120;
+    let act = 'profile';
+    ['profile', 'links', 'menu', 'seo', 'messages', 'security'].forEach(k => { const el = document.getElementById('set-' + k); if (el && el.getBoundingClientRect().top <= top) act = k; });
+    if (this._main.scrollTop + this._main.clientHeight >= this._main.scrollHeight - 4) act = 'security';
+    if (act !== this.state.setActive) this.setState({ setActive: act });
+  };
+  scrollToSet(k) {
+    const c = this._main, el = document.getElementById('set-' + k); if (!c || !el) return;
+    this._scrolling = true; clearTimeout(this._st); this._st = setTimeout(() => { this._scrolling = false; }, 700);
+    this.setState({ setActive: k });
+    c.scrollTo({ top: el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 24, behavior: 'smooth' });
+  }
+  componentDidMount() {
+    this._tick = setInterval(() => this.state.auth === 'in' && this.forceUpdate(), 30000);
+    if (!this.state.data.signedInAt) this.setState(s => ({ data: { ...s.data, signedInAt: Date.now() - 12 * 6e4 } }));
+    this._rs = () => { const nw = window.innerWidth < 820; if (nw !== this.state.narrow) this.setState({ narrow: nw }); };
+    window.addEventListener('resize', this._rs);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this._rs); clearTimeout(this._tt); clearInterval(this._tick); }
+  componentDidUpdate() {
+    const s = this.state, L = this._last || {};
+    if (L.data !== s.data || L.auth !== s.auth || L.page !== s.page || L.fails !== s.fails) {
+      this._last = { data: s.data, auth: s.auth, page: s.page, fails: s.fails };
+      try {
+        const d = JSON.parse(JSON.stringify(s.data));
+        const strip = i => { if (i && i.src && i.src.length > 900000) i.src = null; };
+        d.images.forEach(strip); d.trash.forEach(t => t.kind === 'Image' && strip(t.payload));
+        localStorage.setItem('pa-admin-v1', JSON.stringify({ v: 1, auth: s.auth, page: s.page, fails: s.fails, data: d }));
+      } catch (e) {}
+    }
+  }
+
+  mut(fn, msg, logText, undo) {
+    this.setState(s => {
+      const d = JSON.parse(JSON.stringify(s.data));
+      fn(d);
+      if (logText) d.activity.unshift({ id: 'a' + this.uid(), at: Date.now(), kind: 'change', text: logText, meta: '' });
+      return { data: d };
+    });
+    if (msg) this.toast(msg, undo);
+  }
+  toast(text, undo, tone) {
+    clearTimeout(this._tt);
+    this.setState({ toast: { text, undo, tone } });
+    this._tt = setTimeout(() => this.setState({ toast: null }), undo ? 6000 : 3200);
+  }
+  confirm(o) { this.setState({ modal: { kind: 'confirm', hasCancel: true, ...o } }); }
+  close() { this.setState({ modal: null }); }
+
+  // auth
+  submitLogin(e) {
+    e.preventDefault();
+    const s = this.state;
+    if (s.loginId.trim() !== 'druminaa' || !s.pw || s.pw === 'wrong') {
+      const f = s.fails + 1;
+      this.mut(d => d.activity.unshift({ id: 'a' + this.uid(), at: Date.now(), kind: 'alert', text: 'Failed sign-in attempt', meta: '203.0.113.24 · wrong ' + (s.loginId.trim() !== 'druminaa' ? 'login ID' : 'password') }));
+      if (f >= 5) this.setState({ fails: f, auth: 'locked', pw: '', loginErr: '' });
+      else this.setState({ fails: f, pw: '', loginErr: `Wrong login ID or password. ${5 - f} ${5 - f === 1 ? 'try' : 'tries'} left before a 15-minute lockout.` });
+      return;
+    }
+    this.setState({ auth: 'otp', loginErr: '', otp: '', otpErr: '', useBackup: false });
+  }
+  submitOtp(e) {
+    e.preventDefault();
+    const s = this.state, code = s.otp.trim();
+    let ok, backup = false;
+    if (s.useBackup) { ok = code.replace(/[\s-]/g, '').length >= 8; backup = true; }
+    else ok = /^\d{6}$/.test(code) && code !== '000000';
+    if (!ok) { this.setState({ otpErr: s.useBackup ? 'That backup code isn’t valid or was already used.' : 'That code didn’t match. Codes change every 30 seconds.' }); return; }
+    this.setState({ auth: 'in', page: 'dashboard', pw: '', otp: '', otpErr: '', fails: 0 });
+    this.mut(d => { d.signedInAt = Date.now(); d.activity.unshift({ id: 'a' + this.uid(), at: Date.now(), kind: 'signin', text: backup ? 'Signed in with a backup code' : 'Signed in', meta: '203.0.113.24 · this browser' }); if (backup) d.backupLeft = Math.max(0, d.backupLeft - 1); });
+    if (backup) this.toast(`Backup code used. ${Math.max(0, this.state.data.backupLeft - 1)} left.`);
+  }
+
+  // projects
+  moveProj(id, dir) {
+    this.mut(d => { const i = d.projects.findIndex(p => p.id === id), j = i + dir; if (j < 0 || j >= d.projects.length) return; [d.projects[i], d.projects[j]] = [d.projects[j], d.projects[i]]; }, null, null);
+  }
+  delProj(p) {
+    this.confirm({ title: `Delete “${p.title}”?`, body: 'It moves to the Trash and comes off the live site. You can restore it for 30 days.', label: 'Move to Trash', danger: true, onConfirm: () => { this.close(); this.trashIt('Project', 'projects', p.id, p.title); } });
+  }
+  trashIt(kind, key, id, name) {
+    const tid = 't' + this.uid();
+    this.mut(d => { const i = d[key].findIndex(x => x.id === id); if (i < 0) return; const [obj] = d[key].splice(i, 1); d.trash.unshift({ id: tid, kind, name, at: Date.now(), payload: obj, idx: i }); }, `“${name}” moved to Trash`, `Deleted ${kind.toLowerCase()} “${name}”`, () => this.restore(tid, true));
+  }
+  restore(tid, quiet) {
+    const t = this.state.data.trash.find(x => x.id === tid); if (!t) return;
+    const key = { Project: 'projects', Image: 'images', Message: 'messages' }[t.kind];
+    this.mut(d => { d.trash = d.trash.filter(x => x.id !== tid); const at = t.idx != null ? Math.min(t.idx, d[key].length) : d[key].length; d[key].splice(at, 0, t.payload); }, quiet ? 'Restored' : `Restored “${t.name}”`, `Restored ${t.kind.toLowerCase()} “${t.name}”`);
+    if (quiet) clearTimeout(this._tt);
+  }
+  dupProj(p) {
+    const id = 'p' + this.uid();
+    this.mut(d => { const i = d.projects.findIndex(x => x.id === p.id); d.projects.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(p)), id, title: p.title + ' (copy)', slug: p.slug + '-copy', status: 'draft', featured: false, updated: Date.now(), versions: [] }); }, `Duplicated as a draft`, `Duplicated “${p.title}”`);
+  }
+  newProject() {
+    const id = 'p' + this.uid();
+    const p = { id, title: 'Untitled project', slug: 'untitled-' + id.slice(1, 5), year: '2026', role: '', summary: '', body: '', tags: '', status: 'draft', featured: false, cover: null, updated: Date.now(), versions: [] };
+    this.mut(d => d.projects.unshift(p), null, 'Created draft “Untitled project”');
+    this.setState({ page: 'project-edit', editId: id, edit: { ...this.pf(p), status: 'draft' }, drawer: false });
+  }
+  openEdit(id) { const p = this.state.data.projects.find(x => x.id === id); this.setState({ page: 'project-edit', editId: id, edit: { ...this.pf(p), status: p.status } }); }
+  saveEdit(status) {
+    const s = this.state, e = s.edit, old = s.data.projects.find(p => p.id === s.editId); if (!old) return;
+    const changed = JSON.stringify(this.pf(old)) !== JSON.stringify(this.pf(e));
+    let msg = status === 'published' ? (old.status === 'published' ? 'Saved. The live site is updated.' : 'Published. It’s live now.') : (old.status === 'published' ? 'Unpublished. It’s a draft again.' : 'Draft saved. Only you can see it, through Preview.');
+    if (!changed && status === old.status) msg = 'No changes to save';
+    const log = status !== old.status ? `${status === 'published' ? 'Published' : 'Unpublished'} “${e.title}”` : (changed ? `Saved ${status === 'published' ? 'changes to' : 'draft'} “${e.title}”` : null);
+    this.mut(d => { const p = d.projects.find(x => x.id === s.editId); if (changed) { p.versions.unshift({ at: p.updated, snap: this.pf(p) }); p.versions = p.versions.slice(0, 8); } Object.assign(p, this.pf(e)); p.status = status; if (changed || status !== old.status) p.updated = Date.now(); }, msg, log);
+    this.setState({ edit: { ...e, status } });
+  }
+  preview(p) { this.setState({ modal: { kind: 'preview', p } }); }
+
+  // text
+  saveSection(id) {
+    const dr = this.state.textDrafts[id]; if (!dr) return;
+    const sec = this.state.data.sections.find(x => x.id === id);
+    this.mut(d => { const x = d.sections.find(y => y.id === id); x.versions.unshift({ at: x.updated, snap: { heading: x.heading, body: x.body } }); x.versions = x.versions.slice(0, 8); x.heading = dr.heading; x.body = dr.body; x.updated = Date.now(); }, 'Saved. The live site is updated.', `Edited ${sec.page} › ${sec.label}`);
+    this.setState(s => { const t = { ...s.textDrafts }; delete t[id]; return { textDrafts: t }; });
+  }
+  moveSection(id, dir) {
+    this.mut(d => { const list = d.sections.filter(x => x.page === 'Home').sort((a, b) => a.order - b.order); const i = list.findIndex(x => x.id === id), j = i + dir; if (j < 0 || j >= list.length) return; const t = list[i].order; list[i].order = list[j].order; list[j].order = t; }, null, null);
+  }
+
+  // images
+  readFile(file) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); }); }
+  checkImg(f) {
+    const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+    if (!ok.includes(f.type)) return 'Not a supported type. Use JPG, PNG, WebP or AVIF.';
+    if (f.size > 10e6) return `${this.size(f.size)} is over the 10 MB limit.`;
+    return null;
+  }
+  async uploadCover(e) {
+    const files = Array.from(e.target.files || []).slice(0, 1); e.target.value = '';
+    const added = await this.ingest(files);
+    if (added.length) this.setState(st => ({ edit: { ...st.edit, cover: added[0].id } }));
+  }
+  async upload(e) {
+    const added = await this.ingest(Array.from(e.target.files || []));
+    e.target && (e.target.value = '');
+    if (added.length) this.selImg(added[0].id, added[0]);
+  }
+  async drop(e) {
+    e.preventDefault(); this.setState({ dragOver: false });
+    const added = await this.ingest(Array.from((e.dataTransfer && e.dataTransfer.files) || []));
+    if (added.length) this.selImg(added[0].id, added[0]);
+  }
+  async ingest(files) {
+    const errs = [], added = [];
+    for (const f of files) {
+      const r = this.checkImg(f); if (r) { errs.push({ name: f.name, reason: r }); continue; }
+      const src = await this.readFile(f);
+      const dims = await new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth + ' × ' + im.naturalHeight); im.onerror = () => res('—'); im.src = src; });
+      added.push({ id: 'i' + this.uid(), name: f.name, size: f.size, dims, alt: '', places: [], focal: { x: 50, y: 50 }, src, at: Date.now() });
+    }
+    this.setState({ uploadErrs: errs });
+    if (added.length) this.mut(d => d.images.unshift(...added), `Uploaded ${added.length} image${added.length > 1 ? 's' : ''}. Add alt text next.`, `Uploaded ${added.map(a => a.name).join(', ')}`);
+    if (errs.length && this.state.page !== 'images') this.toast(`${errs[0].name}: ${errs[0].reason}`, null, 'error');
+    return added;
+  }
+  selImg(id, obj) {
+    const im = obj || this.state.data.images.find(x => x.id === id);
+    this.setState({ imgSel: id, imgDraft: { alt: im.alt, focal: { ...im.focal }, places: [...im.places] } });
+  }
+  usedBy(d, id) { return d.projects.filter(p => p.cover === id); }
+  delImg(im) {
+    const d = this.state.data, covers = this.usedBy(d, im.id);
+    if (im.places.length || covers.length) {
+      this.setState({ modal: { kind: 'confirm', hasCancel: false, title: 'This image is in use', body: 'Remove it from these places before deleting it:', items: [...im.places, ...covers.map(p => `Cover of “${p.title}”`)], label: 'OK', danger: false, onConfirm: () => this.close() } });
+      return;
+    }
+    this.confirm({ title: `Delete ${im.name}?`, body: 'It moves to the Trash. You can restore it for 30 days.', label: 'Move to Trash', danger: true, onConfirm: () => { this.close(); this.setState({ imgSel: null }); this.trashIt('Image', 'images', im.id, im.name); } });
+  }
+  async replaceImg(e, im) {
+    const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return;
+    const r = this.checkImg(f); if (r) { this.setState({ uploadErrs: [{ name: f.name, reason: r }] }); return; }
+    const src = await this.readFile(f);
+    this.confirm({ title: `Replace ${im.name}?`, body: `${f.name} will take its place everywhere it’s used. The old file is deleted permanently and won’t go to the Trash.`, label: 'Replace image', danger: true, onConfirm: () => { this.close(); this.mut(d => { const x = d.images.find(y => y.id === im.id); x.src = src; x.name = f.name; x.size = f.size; x.at = Date.now(); }, 'Image replaced', `Replaced ${im.name} with ${f.name}`); } });
+  }
+
+  // messages
+  setMsg(id, patch, msg, log) { this.mut(d => Object.assign(d.messages.find(m => m.id === id), patch), msg, log); }
+
+  // settings
+  upS(patch) { this.setState(s => ({ sDraft: { ...(s.sDraft || JSON.parse(JSON.stringify(s.data.settings))), ...patch } })); }
+  doSaveSettings() {
+    const sd = this.state.sDraft; if (!sd) return;
+    this.mut(d => {
+      d.settings = sd;
+      if (sd.retention !== 'forever') { const lim = Date.now() - (+sd.retention) * 30.4 * 864e5; d.messages = d.messages.filter(m => m.at >= lim); }
+    }, 'Settings saved', 'Updated settings');
+    this.setState({ sDraft: null });
+  }
+
+  download() {
+    const d = JSON.parse(JSON.stringify(this.state.data));
+    d.images.forEach(i => { if (i.src) i.src = '(binary omitted)'; });
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...d }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    this.mut(() => {}, 'Backup downloaded', 'Downloaded a JSON backup');
+  }
+
+  renderVals() {
+    const s = this.state, d = s.data, A = 'oklch(0.86 0.19 128)', DANGER = 'oklch(0.74 0.16 25)';
+    const vp = this.props.viewport ?? 'auto', framed = vp === 'mobile';
+    const mob = framed || (vp === 'auto' && s.narrow);
+    const hints = this.props.showHints ?? true;
+    const go = p => () => this.setState({ page: p, drawer: false, acctMenu: false, editId: null, edit: null, msgSel: null, imgSel: null });
+    const sel = (k) => e => this.setState({ [k]: e.target.value });
+    const live = d.messages.filter(m => !m.archived);
+    const newCount = live.filter(m => m.status === 'new').length;
+    const cur = s.page === 'project-edit' ? 'projects' : s.page;
+    const NAV = [['dashboard', 'Dashboard'], ['projects', 'Projects'], ['text', 'Website text'], ['images', 'Images'], ['messages', 'Messages'], ['settings', 'Settings'], ['activity', 'Activity'], ['trash', 'Trash']];
+    const nav = NAV.map(([k, l]) => ({ label: l, onClick: go(k), bg: cur === k ? '#1d1f22' : 'transparent', color: cur === k ? '#ededeb' : '#9a9ca0', hasBadge: (k === 'messages' && newCount > 0) || (k === 'trash' && d.trash.length > 0), badge: k === 'messages' ? newCount : d.trash.length, badgeBg: k === 'messages' ? A : '#26282c', badgeColor: k === 'messages' ? '#0d0e0f' : '#a4a6aa' }));
+    const titles = Object.fromEntries(NAV); titles['project-edit'] = 'Edit project';
+    const byKey = Object.fromEntries(nav.map((n, i) => [NAV[i][0], { ...n, bar: cur === NAV[i][0] ? A : 'transparent', mark: cur === NAV[i][0] ? A : '#3a3d42' }]));
+    const navGroups = [['Content', ['dashboard', 'projects', 'text', 'images']], ['Inbox', ['messages']], ['System', ['settings', 'activity', 'trash']]].map(([label, ks]) => ({ label, items: ks.map(k => byKey[k]) }));
+    const initialsOf = n => (n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    const since = Date.now() - (d.signedInAt || Date.now()), maxS = 12 * 36e5, leftMs = Math.max(0, maxS - since);
+    const extra = {
+      navGroups, initial: (d.settings.name || '?')[0].toUpperCase(), initials: initialsOf(d.settings.name),
+      sessionLeft: `${Math.floor(leftMs / 36e5)}h ${Math.floor(leftMs % 36e5 / 6e4)}m left`, sessionPct: Math.round(leftMs / maxS * 100) + '%',
+      acctMenu: !!s.acctMenu, acctBg: s.acctMenu ? '#1a1b1e' : 'transparent', toggleAcct: () => this.setState({ acctMenu: !s.acctMenu }),
+      goSettings: () => this.setState({ page: 'settings', acctMenu: false, drawer: false }),
+      viewSite: () => this.toast('The live site opens in a new tab. Not part of this mockup.'),
+      mainRef: this.mainRef, onMainScroll: this.onMainScroll
+    };
+    const hr = new Date().getHours();
+    const drafts = d.projects.filter(p => p.status === 'draft').length, pubs = d.projects.length - drafts;
+    const noAlt = d.images.filter(i => !i.alt.trim()).length;
+    const v = {
+      ...extra, hints, siteName: d.settings.name,
+      shellPad: framed ? '32px 16px' : '0', shellMaxW: framed ? '390px' : '100%', shellH: framed ? '844px' : '100vh', shellRadius: framed ? '36px' : '0', shellBorder: framed ? '8px solid #1d1f22' : '0',
+      isMobile: mob, isDesktop: !mob, drawerOpen: mob && s.drawer, openDrawer: () => this.setState({ drawer: true }), closeDrawer: () => this.setState({ drawer: false }), stop: e => e.stopPropagation(),
+      mainPad: mob ? '20px 16px 100px' : '36px 40px 100px', pageTitle: titles[s.page] || '', nav, newCount, hasNewBadge: newCount > 0 && s.page !== 'messages',
+      sideCols: mob ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', sideColsWide: mob ? 'minmax(0,1fr)' : 'minmax(0,1fr) 330px',
+      showAuth: s.auth !== 'in', showApp: s.auth === 'in', isLogin: s.auth === 'login', isOtp: s.auth === 'otp', isLocked: s.auth === 'locked', isTimeout: s.auth === 'timeout',
+      loginId: s.loginId, pw: s.pw, onLoginId: sel('loginId'), onPw: sel('pw'), submitLogin: e => this.submitLogin(e), loginErr: s.loginErr, hasLoginErr: !!s.loginErr,
+      otp: s.otp, onOtp: e => this.setState({ otp: s.useBackup ? e.target.value : e.target.value.replace(/\D/g, ''), otpErr: '' }), submitOtp: e => this.submitOtp(e), otpErr: s.otpErr, hasOtpErr: !!s.otpErr,
+      otpIntro: s.useBackup ? 'Enter one of your backup codes. Each code works once.' : 'Enter the 6-digit code from your authenticator app.',
+      otpLabel: s.useBackup ? 'Backup code' : '6-digit code', otpMax: s.useBackup ? 14 : 6, otpMode: s.useBackup ? 'text' : 'numeric', otpPlaceholder: s.useBackup ? 'xxxx-xxxx' : '000000',
+      toggleBackupLabel: s.useBackup ? 'Use authenticator code' : 'Use a backup code instead', toggleBackup: () => this.setState({ useBackup: !s.useBackup, otp: '', otpErr: '' }),
+      backToLogin: () => this.setState({ auth: 'login', otp: '', otpErr: '' }),
+      lockUntil: new Date(Date.now() + 15 * 6e4).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      resetLock: () => this.setState({ auth: 'login', fails: 0, loginErr: '' }), signInAgain: () => this.setState({ auth: 'login', pw: '' }),
+      signOut: () => this.setState({ auth: 'login', drawer: false, pw: '', editId: null, edit: null, acctMenu: false }),
+      simTimeout: () => this.setState({ auth: 'timeout', drawer: false, modal: null, edit: null, editId: null, acctMenu: false }),
+      resetDemo: () => this.setState({ acctMenu: false }) || this.confirm({ title: 'Reset demo data?', body: 'Puts every project, image, message and setting back to the starting sample data.', label: 'Reset', danger: true, onConfirm: () => { this.setState({ ...this.init(), data: this.seed(), auth: 'in', page: 'dashboard', modal: null }); this.toast('Demo data reset'); } }),
+      newProject: () => this.newProject(), goMessages: go('messages'), goActivity: go('activity'),
+      greeting: `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}, ${d.settings.name.split(' ')[0]}. ${newCount ? `${newCount} new message${newCount > 1 ? 's' : ''} waiting.` : 'No new messages.'}`,
+      stats: [
+        { label: 'New messages', value: newCount, note: `${live.length} in inbox`, color: newCount ? A : '#ededeb', onClick: go('messages') },
+        { label: 'Published projects', value: pubs, note: `${d.projects.filter(p => p.featured).length} featured`, color: '#ededeb', onClick: () => this.setState({ page: 'projects', projFilter: 'published' }) },
+        { label: 'Drafts', value: drafts, note: 'Visible only to you', color: '#ededeb', onClick: () => this.setState({ page: 'projects', projFilter: 'draft' }) },
+        { label: 'Images', value: d.images.length, note: noAlt ? `${noAlt} missing alt text` : 'All have alt text', color: '#ededeb', onClick: go('images') }
+      ]
+    };
+    const dm = live.filter(m => m.status === 'new').slice(0, 4);
+    v.dashMsgs = dm.map((m, i) => ({ name: m.name, subject: m.subject, when: this.rel(m.at), border: i ? '1px solid #1f2124' : '0', onClick: () => this.setState({ page: 'messages', msgSel: m.id, msgFilter: 'all', reply: '' }) }));
+    v.dashMsgEmpty = !dm.length;
+    const dot = k => k === 'signin' ? '#8a8c90' : k === 'alert' ? DANGER : A;
+    v.dashAct = d.activity.slice(0, 6).map((a, i) => ({ text: a.text, when: this.rel(a.at), dot: dot(a.kind), border: i ? '1px solid #1f2124' : '0' }));
+
+    // projects
+    const pf = s.projFilter;
+    v.projChips = [['all', 'All', d.projects.length], ['published', 'Published', pubs], ['draft', 'Drafts', drafts]].map(([k, l, c]) => ({ label: l, count: c, onClick: () => this.setState({ projFilter: k }), ...this.chip(pf === k) }));
+    const vis = d.projects.filter(p => pf === 'all' || p.status === pf);
+    const imgById = id => d.images.find(i => i.id === id);
+    v.projEmpty = !vis.length;
+    v.projRows = vis.map((p, i) => { const gi = d.projects.indexOf(p), im = imgById(p.cover); return { title: p.title, slug: p.slug, year: p.year, updatedRel: this.rel(p.updated), ...this.st(p.status), starLabel: p.featured ? '★ Featured' : '☆ Feature', starColor: p.featured ? A : '#c9cbce', border: i ? '1px solid #1f2124' : '0', num: String(gi + 1).padStart(2, '0'), canReorder: pf === 'all', upOp: gi === 0 ? 0.3 : 1, downOp: gi === d.projects.length - 1 ? 0.3 : 1, hasSrc: !!(im && im.src), src: im && im.src, bgImg: im && im.src ? `url("${im.src}")` : 'none', onUp: () => this.moveProj(p.id, -1), onDown: () => this.moveProj(p.id, 1), onEdit: () => this.openEdit(p.id), onDup: () => this.dupProj(p), onPreview: () => this.preview(p), onDel: () => this.delProj(p), onStar: () => this.mut(dd => { const x = dd.projects.find(y => y.id === p.id); x.featured = !x.featured; }, p.featured ? 'Removed from featured' : 'Featured on Home', `${p.featured ? 'Unfeatured' : 'Featured'} “${p.title}”`) }; });
+
+    // editor
+    v.pEdit = s.page === 'project-edit' && !!s.edit;
+    if (v.pEdit) {
+      const e = s.edit, orig = d.projects.find(p => p.id === s.editId) || {};
+      const ef = {}; ['title', 'slug', 'year', 'role', 'summary', 'body', 'tags'].forEach(k => ef[k] = ev => { const val = ev.target.value; this.setState(st => ({ edit: { ...st.edit, [k]: val } })); });
+      ef.featured = () => this.setState(st => ({ edit: { ...st.edit, featured: !st.edit.featured } }));
+      v.ef = ef;
+      v.edDirty = JSON.stringify(this.pf(orig)) !== JSON.stringify(this.pf(e));
+      const pub = orig.status === 'published', cim = imgById(e.cover);
+      v.ed = { ...e, ...this.st(orig.status), ...this.tg(e.featured), coverName: cim ? cim.name : 'No cover selected', versionCount: (orig.versions || []).length, noVersions: !(orig.versions || []).length,
+        secondaryLabel: pub ? 'Unpublish' : 'Save draft', onSecondary: () => this.saveEdit('draft'), primaryLabel: pub ? 'Save & update site' : 'Publish', onPrimary: () => this.saveEdit('published'), onPreview: () => this.preview({ ...e, status: orig.status }) };
+      v.coverOpts = d.images.map(im => ({ name: im.name, hasSrc: !!im.src, src: im.src, bgImg: im.src ? `url("${im.src}")` : 'none', border: e.cover === im.id ? A : 'transparent', onClick: () => this.setState(st => ({ edit: { ...st.edit, cover: im.id } })) }));
+      v.edVersions = (orig.versions || []).map((x, i) => ({ when: 'Saved ' + this.rel(x.at), label: x.snap.summary || x.snap.title, border: i ? '1px solid #1f2124' : '0', onRestore: () => { this.setState(st => ({ edit: { ...st.edit, ...x.snap } })); this.toast('Older version loaded. Save to keep it.'); } }));
+    }
+    v.backToProjects = () => { if (v.edDirty) this.confirm({ title: 'Leave without saving?', body: 'Your unsaved changes to this project will be lost.', label: 'Discard changes', danger: true, onConfirm: () => { this.close(); go('projects')(); } }); else go('projects')(); };
+
+    // text
+    const PAGES = ['Home', 'About', 'Experience', 'Résumé', 'Contact'];
+    v.textTabs = PAGES.map(p => ({ label: p, onClick: () => this.setState({ textPage: p, openHist: null }), color: s.textPage === p ? '#ededeb' : '#8a8c90', border: s.textPage === p ? A : 'transparent' }));
+    v.isHomeText = s.textPage === 'Home'; v.isResumeText = s.textPage === 'Résumé';
+    const secs = d.sections.filter(x => x.page === s.textPage).sort((a, b) => a.order - b.order);
+    v.homeRows = d.sections.filter(x => x.page === 'Home').sort((a, b) => a.order - b.order).map((x, i, arr) => ({ label: x.label, state: x.visible ? 'Shown' : 'Hidden', color: x.visible ? '#ededeb' : '#6f7276', ...this.tg(x.visible), border: i ? '1px solid #1f2124' : '1px solid #1f2124', upOp: i === 0 ? 0.3 : 1, downOp: i === arr.length - 1 ? 0.3 : 1, onUp: () => this.moveSection(x.id, -1), onDown: () => this.moveSection(x.id, 1), onToggle: () => this.mut(dd => { const y = dd.sections.find(z => z.id === x.id); y.visible = !y.visible; }, `${x.label} ${x.visible ? 'hidden' : 'shown'} on Home`, `${x.visible ? 'Hid' : 'Showed'} Home › ${x.label}`) }));
+    v.sectionCards = secs.map(x => {
+      const dr = s.textDrafts[x.id], cur2 = dr || { heading: x.heading, body: x.body };
+      const setDr = patch => this.setState(st => ({ textDrafts: { ...st.textDrafts, [x.id]: { ...(st.textDrafts[x.id] || { heading: x.heading, body: x.body }), ...patch } } }));
+      const dirty = !!dr && (dr.heading !== x.heading || dr.body !== x.body);
+      const open = s.openHist === x.id;
+      return { label: x.label, heading: cur2.heading, body: cur2.body, when: this.rel(x.updated), hidden: x.page === 'Home' && !x.visible, dirty, cardBorder: dirty ? 'oklch(0.86 0.19 128 / 0.5)' : '#25272b',
+        onHeading: e => setDr({ heading: e.target.value }), onBody: e => setDr({ body: e.target.value }),
+        onSave: () => this.saveSection(x.id), onRevert: () => this.setState(st => { const t = { ...st.textDrafts }; delete t[x.id]; return { textDrafts: t }; }),
+        histOpen: open, histLabel: (open ? 'Hide history' : 'History') + ` (${x.versions.length})`, onHist: () => this.setState({ openHist: open ? null : x.id }), noVersions: !x.versions.length,
+        versions: x.versions.map(vv => ({ when: 'Saved ' + this.rel(vv.at), label: vv.snap.heading + ' — ' + vv.snap.body, onRestore: () => { setDr({ ...vv.snap }); this.toast('Older version loaded. Save to publish it.'); } })) };
+    });
+    v.resume = { name: d.resume.name, meta: `${this.size(d.resume.size)} · uploaded ${this.rel(d.resume.at)}`,
+      simFail: () => this.toast('Résumé-full.pdf is 6.2 MB. PDFs can be up to 4 MB.', null, 'error'),
+      onFile: e => { const f = (e.target.files || [])[0]; e.target.value = ''; if (!f) return; if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return this.toast(`${f.name} isn’t a PDF.`, null, 'error'); if (f.size > 4e6) return this.toast(`${f.name} is ${this.size(f.size)}. PDFs can be up to 4 MB.`, null, 'error'); this.mut(dd => { dd.resume = { name: f.name, size: f.size, at: Date.now() }; }, 'Résumé PDF replaced', `Uploaded résumé ${f.name}`); } };
+
+    // images
+    const PLACES = ['Home hero', 'About portrait', 'Contact page', 'Social share image'];
+    v.imgEmpty = !d.images.length;
+    v.imgTiles = d.images.map(im => { const used = im.places.length + this.usedBy(d, im.id).length, on = s.imgSel === im.id; return { name: im.name, alt: im.alt, hasSrc: !!im.src, noSrc: !im.src, bgImg: im.src ? `url("${im.src}")` : 'none', src: im.src, ph: im.name.split('.').pop().toUpperCase() + ' · ' + im.dims, objPos: `${im.focal.x}% ${im.focal.y}%`, noAlt: !im.alt.trim(), usage: used ? `In use · ${used}` : 'Not used', usageColor: used ? '#a4a6aa' : '#6f7276', border: on ? A : '#25272b', ring: on ? '0 0 0 1px ' + A : 'none', onClick: () => this.selImg(im.id) }; });
+    v.uploadErrs = s.uploadErrs; v.hasUploadErrs = s.uploadErrs.length > 0;
+    v.uploadErrTitle = s.uploadErrs.length === 1 ? '1 file wasn’t uploaded' : `${s.uploadErrs.length} files weren’t uploaded`;
+    v.clearUploadErrs = () => this.setState({ uploadErrs: [] });
+    v.simUploadFail = () => this.setState({ uploadErrs: [{ name: 'hero-final.tiff', reason: 'Not a supported type. Use JPG, PNG, WebP or AVIF.' }, { name: 'team-offsite-raw.jpg', reason: '14.2 MB is over the 10 MB limit.' }] });
+    v.onUpload = e => this.upload(e);
+    v.onUploadCover = e => this.uploadCover(e);
+    v.onDragOver = e => { e.preventDefault(); if (!s.dragOver) this.setState({ dragOver: true }); };
+    v.onDragLeave = e => { if (e.currentTarget.contains(e.relatedTarget)) return; this.setState({ dragOver: false }); };
+    v.onDrop = e => this.drop(e);
+    v.dropBorder = s.dragOver ? A : '#2c2e33'; v.dropBg = s.dragOver ? 'oklch(0.86 0.19 128 / 0.08)' : 'transparent';
+    v.dropText = s.dragOver ? 'Drop to upload' : 'Drag images here, or';
+    const im = s.imgSel && d.images.find(x => x.id === s.imgSel);
+    v.hasImgSel = !!im; v.noImgSel = !im && !mob; v.imgDetailOrder = mob ? -1 : 0;
+    if (im) {
+      const dr = s.imgDraft, covers = this.usedBy(d, im.id);
+      const dirty = dr.alt !== im.alt || dr.focal.x !== im.focal.x || dr.focal.y !== im.focal.y || JSON.stringify([...dr.places].sort()) !== JSON.stringify([...im.places].sort());
+      v.im = { name: im.name, meta: `${im.dims} · ${this.size(im.size)} · added ${this.rel(im.at)}`, hasSrc: !!im.src, noSrc: !im.src, bgImg: im.src ? `url("${im.src}")` : 'none', src: im.src, ph: im.name, fx: dr.focal.x + '%', fy: dr.focal.y + '%', focalText: `${dr.focal.x}% · ${dr.focal.y}%`, alt: dr.alt, altBorder: dr.alt.trim() ? '#2c2e33' : 'oklch(0.82 0.15 75 / 0.6)',
+        covers: covers.map(p => ({ title: p.title })), saveBg: dirty ? A : '#222428', saveColor: dirty ? '#0d0e0f' : '#6f7276',
+        onClose: () => this.setState({ imgSel: null }),
+        onFocal: e => { const r = e.currentTarget.getBoundingClientRect(); const x = Math.round(Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100))), y = Math.round(Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100))); this.setState(st => ({ imgDraft: { ...st.imgDraft, focal: { x, y } } })); },
+        onAlt: e => { const val = e.target.value; this.setState(st => ({ imgDraft: { ...st.imgDraft, alt: val } })); },
+        places: PLACES.map(p => { const on = dr.places.includes(p); return { label: p, mark: on ? '✓' : '', boxBg: on ? A : 'transparent', boxBorder: on ? A : '#3a3d42', onToggle: () => this.setState(st => ({ imgDraft: { ...st.imgDraft, places: on ? st.imgDraft.places.filter(z => z !== p) : [...st.imgDraft.places, p] } })) }; }),
+        onSave: () => { if (!dirty) return; this.mut(dd => { const x = dd.images.find(y => y.id === im.id); x.alt = dr.alt; x.focal = { ...dr.focal }; x.places = [...dr.places]; if (dr.places.length) dd.images.forEach(o => { if (o.id !== im.id) o.places = o.places.filter(z => !dr.places.includes(z)); }); }, 'Image details saved', `Edited image ${im.name}`); },
+        onDelete: () => this.delImg(im), onReplace: e => this.replaceImg(e, im) };
+    }
+
+    // messages
+    const mf = s.msgFilter, q = s.msgQuery.trim().toLowerCase();
+    const MC = { new: A, replied: '#8a8c90', client: 'oklch(0.80 0.12 250)', spam: DANGER };
+    const inF = (m, k) => k === 'archived' ? m.archived : !m.archived && (k === 'all' || m.status === k);
+    v.msgChips = [['all', 'Inbox'], ['new', 'New'], ['replied', 'Replied'], ['client', 'Client'], ['spam', 'Spam'], ['archived', 'Archived']].map(([k, l]) => ({ label: l, count: d.messages.filter(m => inF(m, k)).length, onClick: () => this.setState({ msgFilter: k, msgSel: null }), ...this.chip(mf === k) }));
+    const ml = d.messages.filter(m => inF(m, mf) && (!q || (m.name + ' ' + m.email + ' ' + m.subject + ' ' + m.body).toLowerCase().includes(q))).sort((a, b) => b.at - a.at);
+    v.msgQuery = s.msgQuery; v.onMsgQuery = sel('msgQuery');
+    v.msgEmpty = !ml.length;
+    v.msgEmptyTitle = q ? 'No matches' : d.messages.length ? 'Nothing here' : 'No messages yet';
+    v.msgEmptyText = q ? `Nothing matches “${s.msgQuery}”.` : d.messages.length ? 'No messages with this status.' : 'Messages from your contact form will show up here.';
+    v.msgRows = ml.map((m, i) => ({ name: m.name, subject: m.subject, snippet: m.body.replace(/\s+/g, ' ').slice(0, 90), when: this.rel(m.at), dot: MC[m.status], weight: m.status === 'new' ? 600 : 400, border: i ? '1px solid #1f2124' : '0', bg: s.msgSel === m.id ? '#1d1f22' : 'transparent', onClick: () => this.setState({ msgSel: m.id, reply: '' }) }));
+    const msel = s.msgSel && d.messages.find(m => m.id === s.msgSel);
+    v.msgCols = mob ? 'minmax(0,1fr)' : 'minmax(0,340px) minmax(0,1fr)';
+    v.showMsgList = !mob || !msel; v.showMsgDetail = !!msel; v.showMsgPlaceholder = !mob && !msel;
+    v.reply = s.reply; v.onReply = sel('reply');
+    v.sendBg = s.reply.trim() ? A : '#222428'; v.sendColor = s.reply.trim() ? '#0d0e0f' : '#6f7276';
+    v.retentionNote = d.settings.retention === 'forever' ? 'Kept until you delete them.' : `Deleted for good after ${d.settings.retention} months.`;
+    if (msel) {
+      v.md = { subject: msel.subject, name: msel.name, email: msel.email, mailto: 'mailto:' + msel.email, when: new Date(msel.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), body: msel.body,
+        replies: msel.replies.map(r => ({ text: r.text, when: this.rel(r.at) })),
+        statuses: ['new', 'replied', 'client', 'spam'].map(k => ({ label: k[0].toUpperCase() + k.slice(1), dot: MC[k], ...this.chip(msel.status === k), onClick: () => this.setMsg(msel.id, { status: k }, `Marked as ${k}`, `Marked message from ${msel.name} as ${k}`) })),
+        archiveLabel: msel.archived ? 'Move to inbox' : 'Archive',
+        onArchive: () => { this.setMsg(msel.id, { archived: !msel.archived }, msel.archived ? 'Moved to inbox' : 'Archived', null); this.setState({ msgSel: null }); },
+        onDelete: () => this.confirm({ title: 'Delete this message?', body: `The message from ${msel.name} moves to the Trash for 30 days.`, label: 'Move to Trash', danger: true, onConfirm: () => { this.close(); this.setState({ msgSel: null }); this.trashIt('Message', 'messages', msel.id, msel.subject); } }),
+        onBack: () => this.setState({ msgSel: null }) };
+      v.sendReply = () => { const t = s.reply.trim(); if (!t) return; this.mut(dd => { const m = dd.messages.find(x => x.id === msel.id); m.replies.push({ at: Date.now(), text: t }); m.status = m.status === 'client' ? 'client' : 'replied'; }, `Reply sent to ${msel.email}`, `Replied to ${msel.name}`); this.setState({ reply: '' }); };
+    }
+
+    // settings
+    const sd = s.sDraft || d.settings;
+    v.sd = sd; v.sDirty = !!s.sDraft && JSON.stringify(s.sDraft) !== JSON.stringify(d.settings);
+    v.sf = {}; ['name', 'tagline', 'email', 'linkedin', 'github', 'dribbble', 'retention'].forEach(k => v.sf[k] = e => this.upS({ [k]: e.target.value }));
+    v.retentionWarn = sd.retention !== 'forever';
+    v.backupLeft = d.backupLeft;
+    v.menuRows = sd.menu.map((m, i) => ({ label: m.label, href: m.href, ...this.tg(m.visible), upOp: i === 0 ? 0.3 : 1, downOp: i === sd.menu.length - 1 ? 0.3 : 1,
+      onLabel: e => { const menu = sd.menu.map((x, j) => j === i ? { ...x, label: e.target.value } : x); this.upS({ menu }); },
+      onToggle: () => this.upS({ menu: sd.menu.map((x, j) => j === i ? { ...x, visible: !x.visible } : x) }),
+      onUp: () => { if (!i) return; const menu = [...sd.menu]; [menu[i - 1], menu[i]] = [menu[i], menu[i - 1]]; this.upS({ menu }); },
+      onDown: () => { if (i === sd.menu.length - 1) return; const menu = [...sd.menu]; [menu[i + 1], menu[i]] = [menu[i], menu[i + 1]]; this.upS({ menu }); } }));
+    v.seoTabs = Object.keys(sd.seo).map(k => ({ label: k, onClick: () => this.setState({ seoPage: k }), ...this.chip(s.seoPage === k) }));
+    const so = sd.seo[s.seoPage] || { title: '', desc: '' };
+    const setSeo = patch => this.upS({ seo: { ...sd.seo, [s.seoPage]: { ...so, ...patch } } });
+    const slugs = { Home: '', About: ' › about', Projects: ' › work', Experience: ' › experience', 'Résumé': ' › resume', Contact: ' › contact' };
+    v.seo = { title: so.title, desc: so.desc, onTitle: e => setSeo({ title: e.target.value }), onDesc: e => setSeo({ desc: e.target.value }),
+      titleCount: `${so.title.length} / 60`, titleColor: so.title.length > 60 ? 'oklch(0.82 0.15 75)' : '#6f7276',
+      descCount: `${so.desc.length} / 160`, descColor: so.desc.length > 160 ? 'oklch(0.82 0.15 75)' : !so.desc.length ? 'oklch(0.82 0.15 75)' : '#6f7276',
+      url: 'drumina.design' + (slugs[s.seoPage] || ''), titleShown: so.title || 'Untitled page', descShown: so.desc ? (so.desc.length > 160 ? so.desc.slice(0, 157) + '…' : so.desc) : 'No description yet. Google will pick text from the page instead.' };
+    const seoIssue = o => !o.title.trim() ? 'Missing title' : o.title.length > 60 ? 'Title too long' : !o.desc.trim() ? 'Missing description' : o.desc.length > 160 ? 'Description too long' : null;
+    const seoWarn = Object.values(sd.seo).some(seoIssue);
+    const SETS = [['profile', 'Profile'], ['links', 'Contact links'], ['menu', 'Main menu'], ['seo', 'Google listings'], ['messages', 'Messages'], ['security', 'Security']];
+    const sa = s.setActive || 'profile';
+    v.setNav = SETS.map(([k, l]) => ({ label: l, warn: k === 'seo' && seoWarn, bg: sa === k ? '#17181b' : 'transparent', color: sa === k ? '#ededeb' : '#8a8c90', bar: sa === k ? A : 'transparent', onClick: () => this.scrollToSet(k) }));
+    v.setCols = mob ? 'minmax(0,1fr)' : '170px minmax(0,1fr)';
+    v.sdInitials = initialsOf(sd.name);
+    v.contactRows = [['email', 'Email', 'you@example.com'], ['linkedin', 'LinkedIn', 'linkedin.com/in/…'], ['github', 'GitHub', 'github.com/…'], ['dribbble', 'Dribbble', 'dribbble.com/…']].map(([k, l, ph], i) => ({ label: l, value: sd[k], placeholder: ph, onChange: v.sf[k], state: sd[k].trim() ? 'Shown' : 'Hidden', stateColor: sd[k].trim() ? A : '#6f7276', border: i ? '1px solid #1f2124' : '0' }));
+    v.menuPreview = sd.menu.filter(m => m.visible).map(m => ({ label: m.label }));
+    v.seoCols = mob ? 'minmax(0,1fr)' : '200px minmax(0,1fr)'; v.seoBR = mob ? '0' : '1px solid #1f2124'; v.seoBB = mob ? '1px solid #1f2124' : '0';
+    v.seoList = Object.keys(sd.seo).map(k => { const iss = seoIssue(sd.seo[k]); return { label: k, status: iss || 'Looks good', dot: iss ? 'oklch(0.82 0.15 75)' : A, bg: s.seoPage === k ? '#1d1f22' : 'transparent', color: s.seoPage === k ? '#ededeb' : '#c9cbce', onClick: () => this.setState({ seoPage: k }) }; });
+    v.retentionOpts = [['forever', 'Keep forever', 'Default. Nothing is deleted automatically.'], ['24', '2 years', 'Older messages are deleted for good.'], ['12', '1 year', 'Older messages are deleted for good.'], ['6', '6 months', 'Older messages are deleted for good.']].map(([k, l, sub]) => { const on = sd.retention === k; return { label: l, sub, border: on ? A : '#25272b', bg: on ? 'oklch(0.86 0.19 128 / 0.06)' : '#141517', ring: on ? A : '#4a4d52', dot: on ? A : 'transparent', onClick: () => this.upS({ retention: k }) }; });
+    v.secRows = [['Login ID', 'druminaa', '#ededeb'], ['Password', 'Hashed with Argon2id', '#ededeb'], ['Backup codes', `${d.backupLeft} of 10 left · each works once`, d.backupLeft <= 3 ? 'oklch(0.82 0.15 75)' : '#ededeb'], ['Sign-out', '30 min idle · 12 h max', '#ededeb'], ['Lockout', '5 tries in 15 min per IP · 20 in 1 h for everyone', '#ededeb']].map(([label, value, color]) => ({ label, value, color, border: '1px solid #1f2124' }));
+    v.twofaMeta = `Set up ${d.twofaAt ? this.rel(d.twofaAt) : 'when the account was created'} · ${d.backupLeft} backup codes left`;
+    v.tfSetup = () => this.openTf('setup');
+    v.tfNewCodes = () => this.confirm({ title: 'Make new backup codes?', body: 'Your current backup codes stop working as soon as new ones are made.', label: 'Make new codes', danger: true, onConfirm: () => { this.close(); this.openTf('codes'); } });
+    if (v.sDirty) { const o = d.settings, ch = []; if (sd.name !== o.name || sd.tagline !== o.tagline) ch.push('Profile'); if (['email', 'linkedin', 'github', 'dribbble'].some(k => sd[k] !== o[k])) ch.push('Contact links'); if (JSON.stringify(sd.menu) !== JSON.stringify(o.menu)) ch.push('Main menu'); if (JSON.stringify(sd.seo) !== JSON.stringify(o.seo)) ch.push('Google listings'); if (sd.retention !== o.retention) ch.push('Messages'); v.sDirtyText = 'Unsaved changes in ' + ch.join(', '); }
+    v.saveSettings = () => { if (s.sDraft && s.sDraft.retention !== 'forever' && s.sDraft.retention !== d.settings.retention) this.confirm({ title: 'Turn on message deletion?', body: `Messages older than ${s.sDraft.retention} months will be deleted for good. They skip the Trash and can’t be restored.`, label: 'Save and delete old messages', danger: true, onConfirm: () => { this.close(); this.doSaveSettings(); } }); else this.doSaveSettings(); };
+    v.discardSettings = () => this.setState({ sDraft: null });
+
+    // activity
+    const af = s.actFilter, aq = (s.actQuery || '').trim().toLowerCase();
+    const inA = (a, k) => k === 'all' || a.kind === k;
+    v.actChips = [['all', 'All', '#6f7276'], ['change', 'Changes', A], ['signin', 'Sign-ins', '#8a8c90'], ['alert', 'Failed', DANGER]].map(([k, l, c]) => ({ label: l, dot: c, count: d.activity.filter(a => inA(a, k)).length, onClick: () => this.setState({ actFilter: k }), ...this.chip(af === k) }));
+    v.actQuery = s.actQuery || ''; v.onActQuery = sel('actQuery');
+    const linkFor = t => /project|Published|Unpublished|draft|Featured|Unfeatured|Duplicated|Created/i.test(t) ? ['Projects', 'projects'] : /image|Uploaded .*\.(jpe?g|png|webp|avif)|Replaced/i.test(t) ? ['Images', 'images'] : /Home ›|About ›|Experience ›|Contact ›|Résumé|résumé/i.test(t) ? ['Website text', 'text'] : /message|Replied|Marked/i.test(t) ? ['Messages', 'messages'] : /settings/i.test(t) ? ['Settings', 'settings'] : /Trash|Restored/i.test(t) ? ['Trash', 'trash'] : null;
+    const rows = d.activity.filter(a => inA(a, af) && (!aq || (a.text + ' ' + a.meta).toLowerCase().includes(aq))).sort((a, b) => b.at - a.at);
+    const dayKey = ts => new Date(ts).toDateString(), today = dayKey(Date.now()), yest = dayKey(Date.now() - 864e5);
+    const groups = [];
+    rows.forEach(a => { const k = dayKey(a.at); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, at: a.at, items: [] }; groups.push(g); } const L = a.kind === 'change' ? linkFor(a.text) : null; g.items.push({ time: new Date(a.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), text: a.text, meta: a.meta, hasMeta: !!a.meta, dot: dot(a.kind), color: a.kind === 'alert' ? DANGER : '#ededeb', hasLink: !!L, linkLabel: L && L[0], onLink: L ? go(L[1]) : null }); });
+    v.actGroups = groups.map(g => ({ label: g.k === today ? 'Today' : g.k === yest ? 'Yesterday' : new Date(g.at).toLocaleDateString('en-GB', { weekday: 'long' }), sub: new Date(g.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ` · ${g.items.length} ${g.items.length === 1 ? 'entry' : 'entries'}`, items: g.items }));
+    v.actEmpty = !rows.length; v.actDayCols = mob ? 'minmax(0,1fr)' : '150px minmax(0,1fr)';
+    const lastIn = d.activity.filter(a => a.kind === 'signin').sort((a, b) => b.at - a.at)[0];
+    const f24 = d.activity.filter(a => a.kind === 'alert' && Date.now() - a.at < 864e5).length;
+    const lastBk = d.activity.filter(a => /backup/i.test(a.text)).sort((a, b) => b.at - a.at)[0];
+    v.actSum = { lastSignin: lastIn ? this.rel(lastIn.at) : 'Never', lastSigninMeta: lastIn ? lastIn.meta : '—', fails: f24, failColor: f24 ? DANGER : '#ededeb', failBorder: f24 >= 3 ? 'oklch(0.55 0.14 25)' : '#25272b', failBars: [0, 1, 2, 3, 4].map(i => ({ bg: i < f24 ? DANGER : '#26282c' })), lastBackup: lastBk ? this.rel(lastBk.at) : 'Never' };
+    v.downloadBackup = () => this.download();
+
+    // trash
+    v.hasTrash = d.trash.length > 0; v.trashEmpty = !d.trash.length;
+    v.trashRows = d.trash.map((t, i) => { const left = Math.max(0, 30 - Math.floor((Date.now() - t.at) / 864e5)); return { kind: t.kind, name: t.name, when: this.rel(t.at), left: left <= 1 ? 'deleted for good tomorrow' : `${left} days left`, leftColor: left <= 5 ? 'oklch(0.82 0.15 75)' : '#6f7276', border: i ? '1px solid #1f2124' : '0', onRestore: () => this.restore(t.id), onPurge: () => this.confirm({ title: `Delete “${t.name}” for good?`, body: 'This can’t be undone.', label: 'Delete forever', danger: true, onConfirm: () => { this.close(); this.mut(dd => { dd.trash = dd.trash.filter(x => x.id !== t.id); }, 'Deleted for good', `Permanently deleted ${t.kind.toLowerCase()} “${t.name}”`); } }) }; });
+    v.emptyTrash = () => this.confirm({ title: 'Empty the Trash?', body: `${d.trash.length} item${d.trash.length > 1 ? 's' : ''} will be deleted for good. This can’t be undone.`, label: 'Empty trash', danger: true, onConfirm: () => { this.close(); this.mut(dd => { dd.trash = []; }, 'Trash emptied', 'Emptied the Trash'); } });
+
+    // pages
+    Object.assign(v, { pDash: s.page === 'dashboard', pProjects: s.page === 'projects', pText: s.page === 'text', pImages: s.page === 'images', pMessages: s.page === 'messages', pSettings: s.page === 'settings', pActivity: s.page === 'activity', pTrash: s.page === 'trash' });
+
+    // overlays
+    const mo = s.modal;
+    v.hasModal = !!mo || !!s.tf; v.mConfirm = !!mo && mo.kind === 'confirm'; v.mPreview = !!mo && mo.kind === 'preview'; v.mTwofa = !mo && !!s.tf;
+    v.closeModal = () => mo ? this.close() : this.setState({ tf: null }); v.modalW = v.mPreview ? '720px' : v.mTwofa ? '500px' : '440px';
+    if (s.tf) {
+      const t = s.tf, setup = t.mode === 'setup', setT = p => this.setState(st => ({ tf: { ...st.tf, ...p } }));
+      const codesTxt = t.codes.join('\n');
+      const copy = (txt, key) => { try { navigator.clipboard.writeText(txt); } catch (e) {} setT({ [key]: true }); };
+      v.tf = { ...t, s1: t.step === 1, s2: t.step === 2, s3: t.step === 3, showBars: setup,
+        stepText: setup ? `Two-step check · step ${t.step} of 3` : 'Backup codes',
+        title: t.step === 1 ? 'Add drumina.design to your authenticator' : t.step === 2 ? 'Confirm it works' : setup ? 'Save your backup codes' : 'Your new backup codes',
+        bars: [1, 2, 3].map(i => ({ bg: i <= t.step ? A : '#26282c' })),
+        qr: this.qrCells(t.secret).map(on => ({ bg: on ? '#0d0e0f' : 'transparent' })),
+        replacing: true, copyKeyLabel: t.keyCopied ? 'Copied ✓' : 'Copy key', onCopyKey: () => copy(t.secret.replace(/\s/g, ''), 'keyCopied'),
+        next: () => setT({ step: 2, code: '', err: '' }), back: () => setT({ step: 1, err: '' }),
+        onCode: e => setT({ code: e.target.value.replace(/\D/g, ''), err: '' }), hasErr: !!t.err,
+        codeBorder: t.err ? DANGER : '#2c2e33', verifyBg: t.code.length === 6 ? A : '#222428', verifyColor: t.code.length === 6 ? '#0d0e0f' : '#6f7276',
+        verify: e => { e.preventDefault(); if (t.code.length !== 6) return setT({ err: 'Enter all 6 digits.' }); if (t.code === '000000') return setT({ err: 'That code didn’t match. Check your phone’s clock is right, then try the newest code.', code: '' }); setT({ step: 3, err: '' }); },
+        codes: t.codes.map(c => ({ text: c })), replaceNote: setup ? '.' : '. Your old codes no longer work.',
+        copyCodesLabel: t.codesCopied ? 'Copied ✓' : 'Copy all', onCopyCodes: () => copy(codesTxt, 'codesCopied'),
+        onDownload: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`drumina.design admin — backup codes\nCreated ${new Date().toLocaleString('en-GB')}\nEach code works once.\n\n${codesTxt}\n`], { type: 'text/plain' })); a.download = 'drumina-admin-backup-codes.txt'; a.click(); setT({ saved: true }); },
+        toggleSaved: () => setT({ saved: !t.saved }), mark: t.saved ? '✓' : '', boxBg: t.saved ? A : 'transparent', boxBorder: t.saved ? A : '#4a4d52',
+        doneBg: t.saved ? A : '#222428', doneColor: t.saved ? '#0d0e0f' : '#6f7276', doneLabel: setup ? 'Finish setup' : 'Done',
+        done: () => { if (!t.saved) return; this.setState({ tf: null }); this.mut(dd => { dd.backupLeft = 10; if (setup) dd.twofaAt = Date.now(); }, setup ? 'Two-step check set up with your new authenticator' : 'New backup codes saved', setup ? 'Set up a new authenticator app' : 'Made new backup codes'); } };
+    }
+    if (v.mConfirm) v.modal = { ...mo, items: (mo.items || []).map(t => ({ text: t })), btnBg: mo.danger ? DANGER : A, btnColor: '#0d0e0f' };
+    if (v.mPreview) { const p = mo.p, ci = imgById(p.cover); v.pv = { ...p, banner: p.status === 'published' ? 'Preview of the live page' : 'Draft preview. Only you can see this.', bannerBg: p.status === 'published' ? A : 'oklch(0.82 0.15 75)', cover: ci ? ci.name : 'No cover image', hasSrc: !!(ci && ci.src), src: ci && ci.src, bgImg: ci && ci.src ? `url("${ci.src}")` : 'none' }; }
+    v.hasToast = !!s.toast;
+    if (s.toast) v.toast = { text: s.toast.text, dot: s.toast.tone === 'error' ? DANGER : A, hasUndo: !!s.toast.undo, onUndo: () => { const u = s.toast.undo; this.setState({ toast: null }); u && u(); } };
+    return v;
+  }
+}
+</script>
+</body>
+</html>

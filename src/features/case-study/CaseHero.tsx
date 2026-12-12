@@ -13,12 +13,12 @@ export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero?:
     <>
       <section
         data-sec="Case study"
-        className="bg-ink text-paper flex flex-col gap-[5vh] px-[4vw] pt-[20vh] pb-[6vh]"
+        className="bg-ink text-paper flex flex-col gap-[5vh] px-[max(20px,4vw)] pt-[20vh] pb-[6vh]"
       >
         <Link
           href="/work"
           data-cursor="Back"
-          className="mono-label text-paper hover:text-accent w-max whitespace-nowrap"
+          className="tap mono-label text-paper hover:text-accent w-max whitespace-nowrap"
         >
           ← All work
         </Link>
@@ -38,7 +38,7 @@ export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero?:
               <dd className="m-0 text-[17px] leading-[1.5]">{v}</dd>
             </div>
           ))}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 max-md:col-span-2">
             <dt className="mono-label text-muted">Stack</dt>
             <dd className="m-0">
               <StackLogos stack={p.stack} />
@@ -46,7 +46,7 @@ export default function CaseHero({ p, n, hero }: { p: Project; n: string; hero?:
           </div>
         </dl>
       </section>
-      <section className="bg-ink text-paper px-[4vw] pb-[12vh]">
+      <section className="bg-ink text-paper px-[max(20px,4vw)] pb-[12vh]">
         <ImageSlot
           src={hero?.src ?? null}
           position={hero?.position}

@@ -1,4 +1,4 @@
--- Master database setup: db/migrations/0001 to 0006 in one file. Paste into the Supabase SQL Editor and run.
+-- Master database setup: db/migrations/0001 to 0007 in one file. Paste into the Supabase SQL Editor and run.
 -- Safe to re-run: creates only what is missing and never deletes rows. It does not alter existing tables'
 -- columns, so schema changes still need a new file in db/migrations (and the same change here).
 
@@ -208,5 +208,15 @@ alter table media_slots drop constraint if exists media_slots_slot_check;
 alter table media_slots add constraint media_slots_slot_check check (
   slot ~ '^(project:[0-9a-f-]{36}:(hero|shot-1|shot-2|og)|portrait|gallery:[0-9]{2}|chapter:[0-9]{2}|og:(home|work|experience|about|contact|resume))$'
 );
+
+-- ===== 0007_admin_redesign =====
+
+-- Adds what the redesigned admin shows or needs and was not stored yet.
+-- Original file name of an upload; empty for images uploaded before this.
+alter table media add column if not exists name text not null default '' check (char_length(name) <= 255);
+-- Browser string on sign-in entries only.
+alter table audit_log add column if not exists user_agent text;
+-- New 2FA secret (encrypted) waiting for its first correct code; the current one keeps working until then.
+alter table admin_user add column if not exists totp_pending_enc text;
 
 commit;

@@ -81,9 +81,9 @@ export default function ContactForm() {
   });
 
   return (
-    <section data-sec="Form" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
+    <section data-sec="Form" className="bg-ink text-paper section-y px-[max(20px,4vw)]">
       <div className="border-paper/20 mb-[7vh] flex flex-wrap items-end justify-between gap-[4vw] border-t pt-[2.4vh]">
-        <h2 className="headline text-[min(7vw,110px)]">
+        <h2 className="headline text-[clamp(34px,7vw,110px)]">
           <Frag>Start a project</Frag>
         </h2>
         <span data-scr className="mono-label text-muted">
@@ -164,13 +164,13 @@ export default function ContactForm() {
           <label htmlFor="website">Website</label>
           <input {...register("website")} id="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <div className="mt-[1vh] flex flex-wrap items-center gap-[2vw] md:col-span-2">
+        <div className="mt-[1vh] flex flex-wrap items-center gap-[max(12px,2vw)] md:col-span-2">
           <button
             type="submit"
             data-cursor="Send"
             data-magnet
             disabled={status === "sending"}
-            className={`mono-label text-ink hover:bg-paper cursor-pointer px-[30px] py-[18px] text-[14px] transition-colors duration-300 disabled:cursor-wait ${status === "sent" ? "bg-paper" : "bg-accent"}`}
+            className={`mono-label text-ink hover:bg-paper cursor-pointer px-[30px] py-[18px] text-[14px] transition-colors duration-300 disabled:cursor-wait max-md:w-full ${status === "sent" ? "bg-paper" : "bg-accent"}`}
           >
             {status === "sending" ? "Sending…" : status === "sent" ? "Sent ✓" : "Send message"}
           </button>

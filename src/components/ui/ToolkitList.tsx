@@ -7,10 +7,13 @@ export default function ToolkitList({ groups }: { groups: Group[] }) {
       {groups.map((g) => (
         <div
           key={g.group}
+          data-row
           data-fade
-          className="grid grid-cols-1 items-baseline gap-[2vw] border-t border-current/20 py-[3vh] md:grid-cols-[minmax(220px,30%)_minmax(0,1fr)]"
+          className="relative grid grid-cols-1 items-baseline gap-[max(12px,2vw)] border-t border-current/20 py-[3vh] md:grid-cols-[minmax(220px,30%)_minmax(0,1fr)]"
         >
-          <span className="headline text-[clamp(32px,3.6vw,56px)]">{g.group}</span>
+          <span data-rowt className="headline text-[clamp(32px,3.6vw,56px)]">
+            {g.group}
+          </span>
           <span className="text-[clamp(18px,1.6vw,22px)] leading-[1.5]">{g.items}</span>
         </div>
       ))}

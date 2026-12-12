@@ -9,9 +9,9 @@ export default async function LargePreviews() {
   const [projects, images] = await Promise.all([getPublishedProjects(), getSiteImages()]);
   const featuredProjects = projects.filter((p) => p.featured);
   return (
-    <section data-sec="Featured" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
+    <section data-sec="Featured" className="bg-ink text-paper section-y px-[max(20px,4vw)]">
       <SectionHeader title="Featured" label="(02) Large previews" large muted />
-      <div className="grid grid-cols-1 items-start gap-[4vw] md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-[max(28px,4vw)] md:grid-cols-2">
         {featuredProjects.map((p, i) => (
           <Link
             key={p.slug}
@@ -27,7 +27,7 @@ export default async function LargePreviews() {
               aspect="4 / 5"
               sizes="(min-width: 768px) 46vw, 92vw"
             />
-            <span className="mono-label flex justify-between gap-[2vw]">
+            <span className="mono-label flex justify-between gap-[max(12px,2vw)]">
               <span>
                 {pad2(projects.indexOf(p) + 1)} {p.name}
               </span>

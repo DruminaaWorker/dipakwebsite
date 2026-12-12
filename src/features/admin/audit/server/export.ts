@@ -19,7 +19,17 @@ export async function exportGET() {
   ]);
   await record({ actorId: s.adminId, ip: await clientIp(), action: "data.export" });
   const body = JSON.stringify(
-    { exportedAt: new Date().toISOString(), projects, content, media, slots, messages, replies, settings, files },
+    {
+      exportedAt: new Date().toISOString(),
+      projects,
+      content,
+      media,
+      slots,
+      messages,
+      replies,
+      settings,
+      files,
+    },
     null,
     2,
   );

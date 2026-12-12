@@ -18,6 +18,8 @@ export type ProjectFormState = {
   error?: string;
   fields?: Record<string, string>;
   values?: ProjectFormValues;
+  /** Saved: the page to load next. */
+  saved?: string;
 };
 
 export type ProjectRow = {
@@ -27,6 +29,10 @@ export type ProjectRow = {
   year: string;
   status: (typeof PUBLISH)[number];
   featured: boolean;
+  /** Main image, if one is chosen. */
+  src: string | null;
+  /** When its text was last saved, e.g. "2d ago". */
+  edited: string;
 };
 
 export type ProjectRecord = {

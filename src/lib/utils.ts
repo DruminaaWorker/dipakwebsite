@@ -11,3 +11,6 @@ export const cancelIdle = (id: number) =>
 
 export const isCurrent = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+/** Opens a WhatsApp chat with the number (stored as +countrycode and digits). */
+export const whatsappLink = (number: string) => `https://wa.me/${number.replace(/\D/g, "")}`;

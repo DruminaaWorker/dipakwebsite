@@ -11,13 +11,17 @@ export async function resumeUploadPOST(req: NextRequest) {
   if (!origin || URL.parse(origin)?.host !== req.headers.get("host"))
     return NextResponse.json({ ok: false, error: "Forbidden." }, { status: 403 });
   if (Number(req.headers.get("content-length") ?? MAX_BODY + 1) > MAX_BODY)
-    return NextResponse.json({ ok: false, error: "Upload a PDF file of 4 MB or less." }, { status: 413 });
+    return NextResponse.json(
+      { ok: false, error: "Upload a PDF file of 4 MB or less." },
+      { status: 413 },
+    );
 
   const s = await requireAdmin();
   const form = await req.formData();
   await requireCsrf(s, form);
   const file = form.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "Choose a PDF file." }, { status: 400 });
+  if (!(file instanceof File))
+    return NextResponse.json({ ok: false, error: "Choose a PDF file." }, { status: 400 });
 
   try {
     const r = await saveResumePdf(
@@ -27,6 +31,9 @@ export async function resumeUploadPOST(req: NextRequest) {
     return NextResponse.json(r, { status: r.ok ? 200 : 400 });
   } catch (e) {
     console.error("resume upload failed", { error: e instanceof Error ? e.name : "unknown" });
-    return NextResponse.json({ ok: false, error: "Something went wrong. Nothing was saved." }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: "Something went wrong. Nothing was saved." },
+      { status: 500 },
+    );
   }
 }

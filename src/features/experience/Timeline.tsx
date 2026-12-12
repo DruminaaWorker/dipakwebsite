@@ -7,7 +7,7 @@ export default async function Timeline() {
   return (
     <section
       data-sec="Timeline"
-      className="bg-paper text-ink relative z-2 px-[4vw] pt-[16vh] pb-[14vh]"
+      className="bg-paper text-ink section-y relative z-2 px-[max(20px,4vw)]"
     >
       <SectionHeader title="Timeline" label="(06) 2022 — 2026" />
       <div data-tl className="relative pl-12">
@@ -22,7 +22,7 @@ export default async function Timeline() {
             <li
               key={t.year}
               data-fade
-              className="relative grid grid-cols-1 gap-[3vw] md:grid-cols-[160px_minmax(0,1fr)]"
+              className="relative grid grid-cols-1 gap-[max(28px,3vw)] md:grid-cols-[160px_minmax(0,1fr)]"
             >
               <span
                 data-tld

@@ -29,6 +29,16 @@ export const csrfFor = (sessionToken: string) =>
 export const hashBackupCode = (code: string) =>
   sha256(code.toUpperCase().replace(/[^A-Z2-7]/g, "")).toString("hex");
 
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+/** Ten single-use codes like "ABCD-EFGH-IJKL-MNOP": 80 random bits each, base32. */
+export const newBackupCodes = () =>
+  Array.from({ length: 10 }, () =>
+    Array.from(randomBytes(16), (b) => B32[b & 31])
+      .join("")
+      .match(/.{4}/g)!
+      .join("-"),
+  );
+
 function key() {
   const k = Buffer.from(process.env.ADMIN_ENCRYPTION_KEY ?? "", "base64");
   if (k.length !== 32) throw new Error("ADMIN_ENCRYPTION_KEY must be 32 bytes, base64-encoded");

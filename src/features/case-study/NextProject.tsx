@@ -4,7 +4,10 @@ import type { Project } from "@/content/schema";
 /** Long names wrap (never clip); only the arrow moves on hover. */
 export default function NextProject({ p }: { p: Project }) {
   return (
-    <section data-sec="Next" className="bg-ink text-paper overflow-hidden px-[4vw] py-[14vh]">
+    <section
+      data-sec="Next"
+      className="bg-ink text-paper overflow-hidden px-[max(20px,4vw)] py-[14vh]"
+    >
       <Link
         href={`/work/${p.slug}`}
         data-cursor="Next"

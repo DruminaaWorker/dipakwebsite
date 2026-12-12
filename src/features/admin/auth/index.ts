@@ -8,3 +8,4 @@ export {
   requireCsrf,
   type Session,
 } from "./server/session";
+export { SECURITY_RULES, securityInfo } from "./server/twofa";

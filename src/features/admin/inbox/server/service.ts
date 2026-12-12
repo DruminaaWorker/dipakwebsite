@@ -84,7 +84,15 @@ export async function updateMessage(
     if (change.archived !== undefined) cols.archived_at = change.archived ? new Date() : null;
     await tx`update messages set ${tx(cols)} where id = ${id}`;
     await record(
-      { actorId: actor.adminId, ip: actor.ip, action, entity: "message", entityId: id, before, after: change },
+      {
+        actorId: actor.adminId,
+        ip: actor.ip,
+        action,
+        entity: "message",
+        entityId: id,
+        before,
+        after: change,
+      },
       tx,
     );
     return { ok: true };
@@ -99,7 +107,13 @@ export async function markReadOnOpen(actor: Actor, id: string) {
       where id = ${id} and read_at is null and deleted_at is null returning id`;
     if (row)
       await record(
-        { actorId: actor.adminId, ip: actor.ip, action: "message.read", entity: "message", entityId: id },
+        {
+          actorId: actor.adminId,
+          ip: actor.ip,
+          action: "message.read",
+          entity: "message",
+          entityId: id,
+        },
         tx,
       );
   });
@@ -112,7 +126,13 @@ export async function deleteMessage(actor: Actor, id: string): Promise<ActionRes
       update messages set deleted_at = now() where id = ${id} and deleted_at is null returning id`;
     if (!row) return GONE;
     await record(
-      { actorId: actor.adminId, ip: actor.ip, action: "message.delete", entity: "message", entityId: id },
+      {
+        actorId: actor.adminId,
+        ip: actor.ip,
+        action: "message.delete",
+        entity: "message",
+        entityId: id,
+      },
       tx,
     );
     return { ok: true };
@@ -120,7 +140,11 @@ export async function deleteMessage(actor: Actor, id: string): Promise<ActionRes
 }
 
 /** Sends first: a reply is only recorded once the mail server has accepted it. */
-export async function replyToMessage(actor: Actor, id: string, body: string): Promise<ActionResult> {
+export async function replyToMessage(
+  actor: Actor,
+  id: string,
+  body: string,
+): Promise<ActionResult> {
   const sql = db();
   const [m] = await sql<{ email: string; body: string; created_at: Date }[]>`
     select email, body, created_at from messages where id = ${id} and deleted_at is null`;
@@ -129,12 +153,20 @@ export async function replyToMessage(actor: Actor, id: string, body: string): Pr
     await sendReply({ to: m.email, body, original: m.body, sentAt: m.created_at });
   } catch (e) {
     console.error("inbox: reply not sent", { error: e instanceof Error ? e.name : "unknown" });
-    return { ok: false, error: "The email couldn't be sent. Check the SMTP settings and try again." };
+    return {
+      ok: false,
+      error: "The email couldn't be sent. Check the SMTP settings and try again.",
+    };
   }
   await sql.begin(async (tx) => {
     const [r] = await tx<{ id: string }[]>`
       insert into message_replies (message_id, body) values (${id}, ${body}) returning id`;
-    await tx`update messages set status = 'replied', read_at = coalesce(read_at, now()) where id = ${id}`;
+    // Client is a stronger status than Replied, so a reply keeps it.
+    await tx`
+      update messages
+      set status = case when status = 'client' then 'client' else 'replied' end,
+          read_at = coalesce(read_at, now())
+      where id = ${id}`;
     await record(
       {
         actorId: actor.adminId,
@@ -157,7 +189,15 @@ export async function saveInboxSettings(actor: Actor, next: InboxSettings): Prom
       insert into settings (key, value) values ('inbox', ${tx.json(next)})
       on conflict (key) do update set value = excluded.value`;
     await record(
-      { actorId: actor.adminId, ip: actor.ip, action: "settings.inbox", entity: "settings", entityId: "inbox", before, after: next },
+      {
+        actorId: actor.adminId,
+        ip: actor.ip,
+        action: "settings.inbox",
+        entity: "settings",
+        entityId: "inbox",
+        before,
+        after: next,
+      },
       tx,
     );
     await purgeOld(next.retentionDays, tx);

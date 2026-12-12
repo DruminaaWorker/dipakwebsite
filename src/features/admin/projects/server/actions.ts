@@ -1,16 +1,18 @@
 "use server";
 
 import "server-only";
-import { redirect } from "next/navigation";
 import { z } from "zod";
+import { restoreFromTrash } from "@/features/admin/audit/server/restore";
 import { clientIp, requireAdmin, requireCsrf } from "@/features/admin/auth";
 import { projectFromForm } from "../form";
 import { ProjectInputSchema, type ProjectFormState } from "../schema";
+import { listProjects } from "./queries";
 import {
   createProject,
   deleteProject,
   duplicateProject,
   reorderProjects,
+  setFeatured,
   updateProject,
   type Actor,
 } from "./service";
@@ -45,7 +47,7 @@ export async function saveProjectAction(
     return { n, values, fields, error: "Fix the highlighted fields." };
   }
 
-  const id = String(form.get("id") ?? "");
+  const id = String(form.get("projectId") ?? "");
   if (id && !Uuid.safeParse(id).success) return { n, values, error: FAILED };
   let result;
   try {
@@ -63,42 +65,43 @@ export async function saveProjectAction(
       error: result.error,
       fields: result.field ? { [result.field]: result.error } : undefined,
     };
-  redirect(`/admin/projects/${result.id}?saved=1`);
+  // The form loads this page itself (see ProjectForm).
+  return { n, values, saved: `/admin/projects/${result.id}?saved=1` };
 }
 
-// Row buttons are plain forms, so the outcome comes back as a query flag on the list page.
-const LIST_ERROR = "/admin/projects?error=1";
-
-function rowId(form: FormData) {
+/** The list's row buttons: each returns the updated list, or false. */
+async function rowAction(
+  name: string,
+  form: FormData,
+  fn: (actor: Actor, id: string) => Promise<boolean>,
+) {
+  const actor = await guard(form);
   const id = String(form.get("id") ?? "");
-  if (!Uuid.safeParse(id).success) redirect(LIST_ERROR);
-  return id;
+  if (!Uuid.safeParse(id).success) return false;
+  try {
+    return (await fn(actor, id)) && (await listProjects());
+  } catch (e) {
+    logFailure(name, e);
+    return false;
+  }
 }
 
-export async function duplicateProjectAction(form: FormData) {
-  const actor = await guard(form);
-  const id = rowId(form);
-  let target = LIST_ERROR;
-  try {
-    const r = await duplicateProject(actor, id);
-    if (r.ok) target = `/admin/projects/${r.id}?saved=1`;
-  } catch (e) {
-    logFailure("duplicate", e);
-  }
-  redirect(target);
-}
+export const duplicateProjectAction = async (form: FormData) =>
+  rowAction("duplicate", form, async (actor, id) => (await duplicateProject(actor, id)).ok);
 
-export async function deleteProjectAction(form: FormData) {
-  const actor = await guard(form);
-  const id = rowId(form);
-  let target = LIST_ERROR;
-  try {
-    if (await deleteProject(actor, id)) target = "/admin/projects?deleted=1";
-  } catch (e) {
-    logFailure("delete", e);
-  }
-  redirect(target);
-}
+export const deleteProjectAction = async (form: FormData) =>
+  rowAction("delete", form, deleteProject);
+
+/** Undo for delete. */
+export const restoreProjectAction = async (form: FormData) =>
+  rowAction(
+    "restore",
+    form,
+    async (actor, id) => (await restoreFromTrash(actor, "project", id)).ok,
+  );
+
+export const featureProjectAction = async (form: FormData) =>
+  rowAction("feature", form, (actor, id) => setFeatured(actor, id, form.get("featured") === "1"));
 
 /** Called from the list after a drag or ↑/↓; returns whether the new order was saved. */
 export async function reorderProjectsAction(form: FormData): Promise<boolean> {

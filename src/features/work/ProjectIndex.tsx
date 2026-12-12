@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { TechIcon } from "@/components/StackLogos";
+import ImageSlot from "@/components/ui/ImageSlot";
 import HoverPreview from "./HoverPreview";
 
 export type IndexItem = {
@@ -32,7 +32,7 @@ export default function ProjectIndex({ items }: { items: IndexItem[] }) {
   const list = items.filter((p) => filter === "all" || p.type === filter);
 
   return (
-    <section data-sec="Index" className="bg-paper text-ink px-[4vw] pt-[2vh] pb-[14vh]">
+    <section data-sec="Index" className="bg-paper text-ink px-[max(20px,4vw)] pt-[2vh] pb-[14vh]">
       <div role="group" aria-label="Filter projects" className="mb-[4vh] flex flex-wrap gap-2">
         {FILTERS.map(([k, label]) => {
           const on = filter === k;
@@ -45,7 +45,7 @@ export default function ProjectIndex({ items }: { items: IndexItem[] }) {
                 setFilter(k);
                 setHover(null);
               }}
-              className={`mono-label border-ink cursor-pointer rounded-full border px-3.5 py-[9px] transition-colors duration-300 ${on ? "bg-ink text-paper" : "text-ink bg-transparent"}`}
+              className={`mono-label border-ink cursor-pointer rounded-full border px-3.5 py-[9px] transition-colors duration-300 max-md:py-3 ${on ? "bg-ink text-paper" : "text-ink bg-transparent"}`}
             >
               {label} ({k === "all" ? items.length : items.filter((p) => p.type === k).length})
             </button>
@@ -54,13 +54,13 @@ export default function ProjectIndex({ items }: { items: IndexItem[] }) {
       </div>
       <ol className="border-ink/20 border-b">
         {list.map((p) => (
-          <li key={p.slug} className="border-ink/20 relative overflow-hidden border-t">
+          <li key={p.slug} data-row className="border-ink/20 relative overflow-hidden border-t">
             <Link
               href={`/work/${p.slug}`}
               data-cursor="View"
               onPointerEnter={() => setHover(p.slug)}
               onPointerLeave={() => setHover((h) => (h === p.slug ? null : h))}
-              className="group text-ink hover:text-ink relative grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-[2vw] py-[3vh] md:grid-cols-[48px_minmax(0,1fr)_170px_60px] xl:grid-cols-[60px_minmax(0,1fr)_190px_230px_60px]"
+              className="group text-ink hover:text-ink relative grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-[max(12px,2vw)] py-[3vh] md:grid-cols-[48px_minmax(0,1fr)_170px_60px] xl:grid-cols-[60px_minmax(0,1fr)_190px_230px_60px]"
             >
               <span
                 aria-hidden="true"
@@ -68,6 +68,7 @@ export default function ProjectIndex({ items }: { items: IndexItem[] }) {
               />
               <span className="mono-label relative">{p.n}</span>
               <span
+                data-rowt
                 className={`headline relative min-w-0 text-[clamp(32px,5vw,100px)] [overflow-wrap:anywhere] transition-transform duration-600 md:group-hover:translate-x-[1.5vw] ${EASE}`}
               >
                 {p.name}
@@ -94,9 +95,7 @@ export default function ProjectIndex({ items }: { items: IndexItem[] }) {
               <span className="mono-label relative text-right">{p.year}</span>
             </Link>
             <div aria-hidden="true" className="pb-[3vh] md:hidden">
-              <div className="bg-ink relative aspect-[16/10] overflow-hidden">
-                {p.img && <Image src={p.img} alt="" fill sizes="92vw" className="object-cover" />}
-              </div>
+              <ImageSlot src={p.img} alt="" aspect="16 / 10" sizes="92vw" />
             </div>
           </li>
         ))}

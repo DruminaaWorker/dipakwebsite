@@ -48,7 +48,7 @@ export default function Solutions({ solutions }: { solutions: Solution[] }) {
   };
 
   return (
-    <section data-sec="Solutions" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
+    <section data-sec="Solutions" className="bg-ink text-paper section-y px-[max(20px,4vw)]">
       <div className="border-paper/20 mb-[4vh] flex flex-wrap items-end justify-between gap-[4vw] border-t pt-[2.4vh]">
         <h2 className="font-display m-0 max-w-[16ch] text-[clamp(36px,4.6vw,80px)] leading-none font-semibold tracking-[-.04em]">
           <Frag>Strategic Solutions for Your Next Project</Frag>
@@ -63,7 +63,7 @@ export default function Solutions({ solutions }: { solutions: Solution[] }) {
 
       <div ref={root} data-sol data-in={inView}>
         {/* Desktop: vertical tabs + detail panel */}
-        <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] items-stretch gap-[4vw] md:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] items-stretch gap-[max(28px,4vw)] md:grid">
           <div
             role="tablist"
             aria-label="Why work with me"
@@ -153,7 +153,7 @@ export default function Solutions({ solutions }: { solutions: Solution[] }) {
                       {s.front}
                     </p>
                   </div>
-                  <div className="border-paper/20 flex flex-wrap items-baseline gap-[2vw] border-t pt-[2.4vh]">
+                  <div className="border-paper/20 flex flex-wrap items-baseline gap-[max(12px,2vw)] border-t pt-[2.4vh]">
                     <span className="mono-label text-accent">How</span>
                     <span className="font-display max-w-[40ch] text-[clamp(18px,1.5vw,24px)] leading-[1.35] font-medium tracking-[-.015em]">
                       {s.how}

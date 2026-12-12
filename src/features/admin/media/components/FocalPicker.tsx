@@ -5,7 +5,7 @@ import { inputClass } from "@/features/admin/shared/ui";
 
 const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
 
-/** Click the image (or type x/y) to set the point that stays visible when a slot crops it. */
+/** Click the image (or type the numbers) to set the point that stays visible when a slot crops it. */
 export default function FocalPicker({
   src,
   width,
@@ -23,35 +23,38 @@ export default function FocalPicker({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        aria-label="Set the focal point by clicking the most important part of the image"
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          onChange(
-            clamp(((e.clientX - r.left) / r.width) * 100),
-            clamp(((e.clientY - r.top) / r.height) * 100),
-          );
-        }}
-        className="bg-ink relative block w-full cursor-crosshair overflow-hidden"
-        style={{ aspectRatio: `${width} / ${height}` }}
-      >
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 30vw, 90vw"
-          className="object-cover"
-        />
-        <span
-          aria-hidden="true"
-          className="border-paper bg-accent absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
-          style={{ left: `${x}%`, top: `${y}%` }}
-        />
-      </button>
-      <span className="flex gap-3">
+      <div className="bg-ink/5 flex aspect-[4/3] items-center justify-center">
+        <button
+          type="button"
+          aria-label="Set the focal point by clicking the most important part of the image"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            onChange(
+              clamp(((e.clientX - r.left) / r.width) * 100),
+              clamp(((e.clientY - r.top) / r.height) * 100),
+            );
+          }}
+          className="relative block max-h-full max-w-full cursor-crosshair -outline-offset-2"
+          style={{
+            aspectRatio: `${width} / ${height}`,
+            width: width >= height ? "100%" : "auto",
+            height: width >= height ? "auto" : "100%",
+          }}
+        >
+          <Image src={src} alt="" fill sizes="340px" className="object-contain" />
+          <span
+            aria-hidden="true"
+            className="border-accent absolute size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 shadow-[0_0_0_3px_rgba(0,0,0,.45)]"
+            style={{ left: `${x}%`, top: `${y}%` }}
+          />
+        </button>
+      </div>
+      <span className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-1 text-[12px]">
+        <span className="text-muted w-full font-mono text-[11px]">
+          Focal point · click the image to move it
+        </span>
         {(["x", "y"] as const).map((axis) => (
-          <label key={axis} className="flex items-center gap-2 text-[14px]">
+          <label key={axis} className="text-muted flex items-center gap-1.5 whitespace-nowrap">
             {axis === "x" ? "Across %" : "Down %"}
             <input
               type="number"
@@ -62,7 +65,7 @@ export default function FocalPicker({
                 const v = clamp(Number(e.target.value) || 0);
                 onChange(axis === "x" ? v : x, axis === "y" ? v : y);
               }}
-              className={`${inputClass} w-20 py-1`}
+              className={`${inputClass} text-ink w-16 py-1`}
             />
           </label>
         ))}

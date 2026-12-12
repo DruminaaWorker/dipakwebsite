@@ -1,39 +1,80 @@
 import Link from "next/link";
 import { csrfToken, requireAdmin } from "@/features/admin/auth";
-import { PageHeader, cardClass, h2Class, rowLink } from "@/features/admin/shared/ui";
-import { CONTENT_GROUPS, sectionTitle } from "../sections";
-import { hasResumePdf } from "../server/resume";
+import { PageHeader } from "@/features/admin/shared/ui";
+import {
+  CONTENT_GROUPS,
+  FIXED_LENGTH,
+  HOME_BLOCK,
+  SECTIONS,
+  sectionTitle,
+  tabId,
+  type SectionKey,
+} from "../sections";
+import { getSection, sectionHistory } from "../server/queries";
+import { resumeInfo } from "../server/resume";
 import ResumePdf from "./ResumePdf";
+import SectionCards, { type CardData } from "./SectionCards";
 
-export default async function ContentPage() {
+// Plain JSON for the client: section values are already JSON, this drops readonly types.
+const plain = <T,>(v: unknown) => JSON.parse(JSON.stringify(v)) as T;
+
+/** Cards for the given sections, with their save history. */
+export async function cardsFor(keys: SectionKey[]): Promise<CardData[]> {
+  const [values, history] = await Promise.all([
+    Promise.all(keys.map((k) => getSection(k))),
+    sectionHistory(keys),
+  ]);
+  return keys.map((k, i) => ({
+    sectionKey: k,
+    title: sectionTitle(k),
+    value: plain(values[i]),
+    shape: plain(SECTIONS[k].fallback),
+    fixed: FIXED_LENGTH.includes(k),
+    ...history[k],
+    homeBlock: HOME_BLOCK[k],
+  }));
+}
+
+export default async function ContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   const s = await requireAdmin();
-  const hasPdf = await hasResumePdf();
+  const { tab } = await searchParams;
+  const [group, keys] = CONTENT_GROUPS.find(([g]) => tabId(g) === tab) ?? CONTENT_GROUPS[0];
+  const id = tabId(group);
+  const isHome = keys.includes("home.sections");
+  const [cards, home, pdf] = await Promise.all([
+    cardsFor(keys.filter((k) => k !== "home.sections")),
+    isHome ? getSection("home.sections") : undefined,
+    id === "resume" ? resumeInfo() : null,
+  ]);
+  const csrf = csrfToken(s);
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title="Website text" note="Choose a part of the website to edit its words." />
-      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-2">
-        {CONTENT_GROUPS.map(([group, keys]) => (
-          <section key={group} className="flex flex-col gap-3">
-            <h2 className={h2Class}>{group}</h2>
-            <ul className={`${cardClass} divide-ink/10 m-0 list-none divide-y p-0`}>
-              {keys.map((k) => (
-                <li key={k}>
-                  <Link href={`/admin/content/${k}`} className={`${rowLink} justify-between`}>
-                    {sectionTitle(k)}
-                    <span aria-hidden="true" className="text-ink/50">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <section className="flex flex-col gap-3">
-          <h2 className={h2Class}>Résumé PDF</h2>
-          <ResumePdf hasPdf={hasPdf} csrf={csrfToken(s)} />
-        </section>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Website text"
+        note="Saving updates the live site. Every section keeps its earlier versions."
+      />
+      {/* The border sits on a wrapper: inside the scrolling bar, the tab underline would add a vertical scrollbar. */}
+      <div className="border-line border-b">
+        <nav aria-label="Website text pages" className="flex gap-1 overflow-x-auto">
+          {CONTENT_GROUPS.map(([g]) => (
+            <Link
+              key={g}
+              href={`/admin/content?tab=${tabId(g)}`}
+              aria-current={g === group ? "page" : undefined}
+              className="text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink flex h-10 items-center border-b-2 border-transparent px-3 text-[13.5px] whitespace-nowrap"
+            >
+              {g}
+            </Link>
+          ))}
+        </nav>
       </div>
+      <SectionCards key={id} cards={cards} home={home && plain(home)} csrf={csrf}>
+        {id === "resume" && <ResumePdf info={pdf} csrf={csrf} />}
+      </SectionCards>
     </div>
   );
 }

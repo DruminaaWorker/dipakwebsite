@@ -1,5 +1,29 @@
 import type { ProjectFormValues } from "./schema";
 
+export const EMPTY_PROJECT: ProjectFormValues = {
+  slug: "",
+  name: "",
+  category: "",
+  type: "",
+  year: "",
+  role: "",
+  stack: [],
+  featured: false,
+  desc: "",
+  overview: "",
+  problem: "",
+  goals: [],
+  approach: "",
+  design: "",
+  dev: "",
+  arch: [],
+  features: [],
+  challenges: [],
+  results: "",
+  resList: [],
+  publish: "draft",
+};
+
 const PAIRS = ["arch", "features", "challenges"] as const;
 
 const str = (form: FormData, name: string) => String(form.get(name) ?? "").trim();

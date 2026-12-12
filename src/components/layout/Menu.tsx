@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import type { NavItem, Site } from "@/features/admin/content";
 import { getLenis } from "@/motion/SmoothScroll";
-import { isCurrent, pad2 } from "@/lib/utils";
+import { isCurrent, pad2, whatsappLink } from "@/lib/utils";
 import Clock from "./Clock";
 
 export default function Menu({
@@ -58,9 +58,10 @@ export default function Menu({
       id="site-menu"
       data-open={open}
       inert={!open}
-      className="site-menu bg-ink text-paper fixed inset-0 z-80 flex flex-col justify-between px-[4vw] pt-[16vh] pb-[5vh]"
+      data-lenis-prevent
+      className="site-menu bg-ink text-paper fixed inset-0 z-80 flex flex-col justify-between gap-8 overflow-y-auto px-[max(20px,4vw)] pt-[16vh] pb-[5vh]"
     >
-      <nav aria-label="Menu" className="flex flex-col gap-[1vh]">
+      <nav aria-label="Menu" className="flex flex-col">
         {menuNav.map((m, i) => {
           const cur = isCurrent(pathname, m.href);
           const delay = open ? `${300 + i * 70}ms` : "0ms";
@@ -71,7 +72,7 @@ export default function Menu({
               onClick={onClose}
               aria-current={cur ? "page" : undefined}
               data-cursor="Go"
-              className={`hover:text-accent flex w-max max-w-full items-baseline gap-[2vw] overflow-hidden ${cur ? "text-accent" : "text-paper"}`}
+              className={`hover:text-accent flex w-max max-w-full items-baseline gap-[max(12px,2vw)] overflow-hidden ${cur ? "text-accent" : "text-paper"}`}
             >
               <span
                 className="mono-label text-muted transition-opacity duration-600"
@@ -80,7 +81,7 @@ export default function Menu({
                 {pad2(i + 1)}
               </span>
               <span
-                className="font-display ease-expo block text-[min(12vw,11vh,150px)] leading-[.88] font-semibold tracking-[-.045em] uppercase transition-transform duration-1000"
+                className="font-display ease-expo block text-[min(14vw,8.6vh,150px)] leading-[1.2] font-semibold tracking-[-.045em] uppercase transition-transform duration-1000"
                 style={{ transform: open ? "none" : "translateY(110%)", transitionDelay: delay }}
               >
                 {m.label}
@@ -89,16 +90,26 @@ export default function Menu({
           );
         })}
       </nav>
-      <div className="mono-label border-paper/20 flex flex-wrap justify-between gap-4 border-t pt-[2.4vh]">
+      <div className="mono-label border-paper/20 flex flex-wrap justify-between gap-x-4 gap-y-5 border-t pt-[2.4vh]">
         {site.email && <span>{site.email}</span>}
         {site.linkedin && (
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="tap">
             LinkedIn ↗
           </a>
         )}
         {site.github && (
-          <a href={site.github} target="_blank" rel="noopener noreferrer">
+          <a href={site.github} target="_blank" rel="noopener noreferrer" className="tap">
             GitHub ↗
+          </a>
+        )}
+        {site.whatsapp && (
+          <a
+            href={whatsappLink(site.whatsapp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap"
+          >
+            WhatsApp ↗
           </a>
         )}
         <span>

@@ -11,4 +11,11 @@ export const CodeSchema = z.string().trim().min(6).max(40);
 
 export const NewPasswordSchema = z.string().min(9).max(256);
 
-export type AuthState = { step: "password" | "code"; error?: string; email?: string };
+export type AuthState = {
+  step: "password" | "code" | "locked";
+  error?: string;
+  email?: string;
+  /** Locked only: when sign-in opens again (ISO), and the visitor's IP. */
+  until?: string;
+  ip?: string;
+};

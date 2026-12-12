@@ -9,7 +9,11 @@ import { SECTIONS, type SectionKey } from "../sections";
 export type Actor = { adminId: string; ip: string };
 
 /** Validates with the section's schema, saves, audits (full before/after, used for revisions) and refreshes the site. */
-export async function saveSection(actor: Actor, key: SectionKey, raw: unknown): Promise<ActionResult> {
+export async function saveSection(
+  actor: Actor,
+  key: SectionKey,
+  raw: unknown,
+): Promise<ActionResult> {
   const parsed = SECTIONS[key].schema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const data = parsed.data as postgres.JSONValue;
@@ -43,7 +47,14 @@ export async function saveResumePdf(actor: Actor, bytes: Buffer): Promise<Action
       insert into files (key, mime, content, bytes) values ('resume', 'application/pdf', ${bytes}, ${bytes.length})
       on conflict (key) do update set content = excluded.content, bytes = excluded.bytes`;
     await record(
-      { actorId: actor.adminId, ip: actor.ip, action: "resume.upload", entity: "file", entityId: "resume", after: { bytes: bytes.length } },
+      {
+        actorId: actor.adminId,
+        ip: actor.ip,
+        action: "resume.upload",
+        entity: "file",
+        entityId: "resume",
+        after: { bytes: bytes.length },
+      },
       tx,
     );
   });
@@ -55,7 +66,13 @@ export async function deleteResumePdf(actor: Actor): Promise<ActionResult> {
   await db().begin(async (tx) => {
     await tx`delete from files where key = 'resume'`;
     await record(
-      { actorId: actor.adminId, ip: actor.ip, action: "resume.delete", entity: "file", entityId: "resume" },
+      {
+        actorId: actor.adminId,
+        ip: actor.ip,
+        action: "resume.delete",
+        entity: "file",
+        entityId: "resume",
+      },
       tx,
     );
   });

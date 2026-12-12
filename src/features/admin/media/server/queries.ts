@@ -48,7 +48,10 @@ export async function listMedia(): Promise<MediaItem[]> {
       {
         id: string;
         public_id: string;
+        name: string;
         alt: string;
+        bytes: number;
+        created_at: Date;
         width: number;
         height: number;
         focal_x: number;
@@ -56,7 +59,7 @@ export async function listMedia(): Promise<MediaItem[]> {
         slots: string[];
       }[]
     >`
-      select m.id, m.public_id, m.alt, m.width, m.height, m.focal_x, m.focal_y,
+      select m.id, m.public_id, m.name, m.alt, m.bytes, m.created_at, m.width, m.height, m.focal_x, m.focal_y,
              coalesce(array_agg(s.slot order by s.slot) filter (where s.slot is not null), '{}') as slots
       from media m left join media_slots s on s.media_id = m.id
       where m.deleted_at is null
@@ -68,11 +71,15 @@ export async function listMedia(): Promise<MediaItem[]> {
   return rows.map((r) => ({
     id: r.id,
     src: deliveryUrl(r.public_id),
+    name: r.name,
     alt: r.alt,
+    bytes: r.bytes,
+    createdAt: r.created_at,
     width: r.width,
     height: r.height,
     focalX: r.focal_x,
     focalY: r.focal_y,
+    slots: r.slots,
     usedIn: r.slots.map((s) => slotLabel(s, names)),
   }));
 }

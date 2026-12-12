@@ -5,7 +5,7 @@ import { getSection } from "@/features/admin/content";
 import { getSiteImages } from "@/features/admin/media";
 
 const more =
-  "mono-label text-paper hover:text-accent hover:border-accent inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors";
+  "tap mono-label text-paper hover:text-accent hover:border-accent inline-flex w-max items-center gap-2.5 border-b border-current pb-1.5 text-[13px] transition-colors";
 
 export default async function AboutPreview() {
   const [aboutPreview, { slots }] = await Promise.all([
@@ -14,8 +14,8 @@ export default async function AboutPreview() {
   ]);
   const portrait = slots.portrait;
   return (
-    <section data-sec="About" className="bg-ink text-paper px-[4vw] pt-[16vh] pb-[14vh]">
-      <div className="grid grid-cols-1 items-end gap-[5vw] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <section data-sec="About" className="bg-ink text-paper section-y px-[max(20px,4vw)]">
+      <div className="grid grid-cols-1 items-end gap-[max(28px,5vw)] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-[5vh]">
           <span className="mono-label text-muted">(03) About</span>
           <Highlight

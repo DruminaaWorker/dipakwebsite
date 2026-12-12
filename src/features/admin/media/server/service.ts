@@ -40,21 +40,27 @@ async function verified(publicId: string) {
   return res;
 }
 
-export async function createMedia(actor: Actor, publicId: string): Promise<ActionResult> {
+export async function createMedia(
+  actor: Actor,
+  publicId: string,
+  name: string,
+): Promise<ActionResult> {
   const res = await verified(publicId);
   if (!res) return REJECTED;
   const id = await db().begin(async (tx) => {
     const [row] = await tx<{ id: string }[]>`
-      insert into media (public_id, format, width, height, bytes)
-      values (${publicId}, ${res.format}, ${res.width}, ${res.height}, ${res.bytes})
+      insert into media (public_id, name, format, width, height, bytes)
+      values (${publicId}, ${name}, ${res.format}, ${res.width}, ${res.height}, ${res.bytes})
       on conflict (public_id) do nothing
       returning id`;
     // A retried finalize after a lost response: the row is already there.
     if (!row) {
-      const [existing] = await tx<{ id: string }[]>`select id from media where public_id = ${publicId}`;
+      const [existing] = await tx<
+        { id: string }[]
+      >`select id from media where public_id = ${publicId}`;
       return existing.id;
     }
-    await audit(actor, "media.create", row.id, { after: { publicId, ...res } }, tx);
+    await audit(actor, "media.create", row.id, { after: { publicId, name, ...res } }, tx);
     return row.id;
   });
   return { ok: true, id };
@@ -65,6 +71,7 @@ export async function replaceMedia(
   actor: Actor,
   id: string,
   publicId: string,
+  name: string,
 ): Promise<ActionResult> {
   const res = await verified(publicId);
   if (!res) return REJECTED;
@@ -74,14 +81,14 @@ export async function replaceMedia(
     if (!before) return null;
     await tx`
       update media
-      set public_id = ${publicId}, format = ${res.format}, width = ${res.width},
+      set public_id = ${publicId}, name = ${name}, format = ${res.format}, width = ${res.width},
           height = ${res.height}, bytes = ${res.bytes}
       where id = ${id}`;
     await audit(
       actor,
       "media.replace",
       id,
-      { before: { publicId: before.public_id }, after: { publicId, ...res } },
+      { before: { publicId: before.public_id }, after: { publicId, name, ...res } },
       tx,
     );
     return before.public_id;
@@ -92,7 +99,9 @@ export async function replaceMedia(
   }
   revalidateTag("media");
   await destroy(old).catch((e) =>
-    console.error("media: old file not deleted", { error: e instanceof Error ? e.name : "unknown" }),
+    console.error("media: old file not deleted", {
+      error: e instanceof Error ? e.name : "unknown",
+    }),
   );
   return { ok: true, id };
 }

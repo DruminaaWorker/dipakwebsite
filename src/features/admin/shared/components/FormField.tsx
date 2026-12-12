@@ -1,5 +1,5 @@
 export const inputClass =
-  "border-ink/25 focus:border-ink aria-[invalid=true]:border-danger w-full border bg-white px-3 py-2.5 text-[16px] text-ink";
+  "border-line-strong bg-field text-ink placeholder:text-faint focus:border-accent aria-[invalid=true]:border-danger w-full rounded-lg border px-3 py-2 text-[16px] md:text-[14px]";
 
 /** Label + control + hint + error. The control must use id={name} and fieldProps(name, ...) for ARIA wiring. */
 export default function FormField({
@@ -17,17 +17,17 @@ export default function FormField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-[15px] font-medium">
+      <label htmlFor={name} className="text-muted text-[12px]">
         {label}
       </label>
       {children}
       {hint && (
-        <p id={`${name}-hint`} className="text-ink/70 m-0 text-[14px]">
+        <p id={`${name}-hint`} className="text-faint m-0 text-[12px]">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${name}-error`} className="text-danger m-0 text-[14px]">
+        <p id={`${name}-error`} className="text-danger m-0 text-[13px]">
           {error}
         </p>
       )}
